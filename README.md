@@ -32,8 +32,12 @@ A Gradio web app is used to demonstrate the system on uploaded videos.
 
 ```
 PRDA_Final_Project/
+├── AGENTS.md           # Rules for AI assistants used by group members
 ├── app.py              # Gradio application
 ├── requirements.txt    # Python dependencies
+├── issues/             # Full description of every task, in step order
+├── docs/               # Project brief/rubric and JICT report template
+├── configs/            # Dataset and experiment config files
 ├── data/               # Dataset (NOT committed - see data/README.md)
 ├── notebooks/          # Colab notebooks for training and evaluation
 ├── src/                # Reusable Python modules (detection, tracking, metrics)
@@ -63,7 +67,15 @@ Then open the local URL shown in the terminal.
 
 ## Workflow
 
-- Work is tracked through GitHub Issues. Assign yourself to an issue before starting it.
+Every task is a GitHub Issue, and each issue also has a full description file in `issues/`. Follow the **step number** order shown in `issues/README.md`.
+
+1. In GitHub Desktop, click **Fetch origin** / **Pull origin** before starting.
+2. Open this project folder with your AI assistant and say: **"Do issue NN"** (the step number).
+3. Your AI follows `AGENTS.md`, does the work, updates the issue file and suggests a commit message.
+4. Review the changes in GitHub Desktop, commit, and click **Push origin** yourself.
+
+Rules:
+
+- Only you commit and push. Your AI must never run git commit/push or appear as a contributor.
+- Do not commit datasets, model weights (`*.pt`) or videos. They go in the shared Google Drive folder.
 - Keep each person's work in separate files where possible to avoid merge conflicts.
-- Pull before you start working and push when you finish.
-- Do not commit datasets, model weights (`*.pt`) or output videos.
