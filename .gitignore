@@ -1,0 +1,38 @@
+# Dataset (stored in shared Google Drive)
+data/*
+!data/README.md
+
+# Model weights and training outputs
+*.pt
+*.pth
+*.onnx
+*.engine
+runs/
+weights/
+
+# Videos and large media
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+
+# Gradio
+flagged/
+.gradio/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
