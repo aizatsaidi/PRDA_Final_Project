@@ -24,4 +24,12 @@ The dataset is **not** stored in this repository because it is too large for Git
 
 ## Real-World Demo Clip
 
-A short video recorded in a shopping complex is used only for the Gradio demo and qualitative discussion. It is not used for training or quantitative evaluation.
+A short shopping-complex video (free stock footage or our own recording) is used only for the Gradio demo and qualitative discussion. It is not used for training or quantitative evaluation.
+
+| Item | Value |
+|---|---|
+| File | `DRIVE_ROOT/videos/demo_mall.mp4` |
+| Source | TBD (stock site link, creator and license, or "own recording") |
+| Location / date | TBD (if own recording) |
+| Duration | TBD |
+| Resolution / fps | TBD |

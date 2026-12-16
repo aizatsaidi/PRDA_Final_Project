@@ -15,7 +15,7 @@ To start an issue, tell your AI: **"Do issue 05"** (replace with your step numbe
 | 07 | #8 | [Tracking] DeepSORT and ByteTrack pipeline **(can run with 06)** | Ali | 05 | [07-tracking-pipeline.md](07-tracking-pipeline.md) |
 | 08 | #7 | [Evaluation] Detector comparison: Precision, Recall, mAP@0.5, FPS | Aizat | 06 | [08-detector-comparison.md](08-detector-comparison.md) |
 | 09 | #9 | [Evaluation] Tracking metrics: MOTA, IDF1, ID switches, FPS | Ali | 06, 07 | [09-tracking-metrics.md](09-tracking-metrics.md) |
-| 10 | #10 | [Dataset] Record shopping complex demo clip **(can start anytime)** | Izzuan | None | [10-record-demo-clip.md](10-record-demo-clip.md) |
+| 10 | #10 | [Dataset] Get shopping complex demo clip (stock video or own recording) **(can start anytime)** | Izzuan | None | [10-record-demo-clip.md](10-record-demo-clip.md) |
 | 11 | #11 | [Gradio] Build the Gradio app | Izzuan | 07 | [11-build-gradio-app.md](11-build-gradio-app.md) |
 | 12 | #12 | [Gradio] Error handling and testing | Izzuan | 10, 11 | [12-gradio-error-handling.md](12-gradio-error-handling.md) |
 | 13 | #13 | [Report] Methodology section | All | 03, 06, 07 | [13-methodology.md](13-methodology.md) |
@@ -26,7 +26,7 @@ To start an issue, tell your AI: **"Do issue 05"** (replace with your step numbe
 ## Can Start Without Waiting
 
 - **04** Literature review - anytime
-- **10** Record demo clip - anytime
+- **10** Get demo clip (stock video or own recording) - anytime
 - **07** Tracking pipeline - together with 06 (after 05)
 
 ## Workflow for Each Member
