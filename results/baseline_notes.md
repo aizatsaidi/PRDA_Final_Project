@@ -4,13 +4,26 @@ Purpose: confirm the full detection + tracking pipeline works before training, a
 
 ## Settings
 
-_TODO: paste the "Settings" block printed by section 7 of `notebooks/05_baseline_yolo_deepsort.ipynb`._
+| Setting | Value |
+|---|---|
+| Detector | `yolo11n.pt` (pretrained on COCO, person class only) |
+| Confidence threshold | 0.40 |
+| Image size | 640 |
+| Tracker | DeepSORT (`deep_sort_realtime`), MobileNet appearance embedder |
+| max_age / n_init / max_cosine | 30 / 3 / 0.2 |
+| GPU | NVIDIA Tesla T4 (Google Colab) |
 
 ## Results
 
 ### Video mode (pipeline check)
 
-_TODO: paste the results table for the sample video run (source, frames, unique IDs, FPS)._
+Run on 16 Dec 2026 with a free stock video of a busy shopping-mall aisle (eye-level camera, ~30 fps, 393 frames ≈ 13 s), stored as `DRIVE_ROOT/videos/sample_pedestrians.mp4`.
+
+| Run | Source | Frames | Unique track IDs | FPS (detection + tracking) |
+|---|---|---:|---:|---:|
+| baseline_video_yolo11n_deepsort | sample_pedestrians | 393 | 44 | 10.3 |
+
+Output video: `DRIVE_ROOT/videos/baseline_video_yolo11n_deepsort.mp4`
 
 ### MOT17 mode (scored against ground truth)
 
@@ -18,7 +31,14 @@ _TODO: paste the results table for the MOT17 test-split sequence (MOTA, IDF1, ID
 
 ## Observations
 
-_TODO: 3-5 sentences, e.g. where ID switches happen (occlusion, crowds), missed small or far-away people, speed on the T4 GPU._
+Video mode (pipeline check):
+
+- The full pipeline (YOLO detection, DeepSORT tracking, MOT-format export, annotated video) runs end to end without errors on a T4 GPU.
+- 44 unique track IDs were produced in about 13 seconds of a crowded aisle. This is probably higher than the real number of people, which suggests ID switches and track fragmentation when people overlap or are partly hidden by trolleys. This cannot be confirmed without ground truth, so it must be measured on MOT17 (IDF1 and ID switches).
+- Speed is about 10 FPS for detection plus DeepSORT. The appearance embedder runs once per detected person, so speed drops in crowded frames. This is a useful point for the DeepSORT vs ByteTrack comparison.
+- The camera is at eye level, so people block each other often. A high CCTV-style angle should be easier to track.
+
+_TODO (after issue 02/03): add observations from the MOT17 run._
 
 ## Notes
 
