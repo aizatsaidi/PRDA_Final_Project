@@ -4,7 +4,7 @@
 - **Suggested owner:** Izzuan
 - **Depends on:** None
 - **Parallel:** Can start anytime, no need to wait for other issues.
-- **Status:** Not started
+- **Status:** Done
 
 ## Description
 
@@ -19,9 +19,9 @@ The clip Aizat used for testing (`DRIVE_ROOT/videos/sample_pedestrians.mp4`, eye
 
 ## Tasks
 
-- [ ] Choose or record a 30-60 second clip: several people walking, fixed camera, preferably a high CCTV-like angle
-- [ ] Upload it to `DRIVE_ROOT/videos/demo_mall.mp4`
-- [ ] Fill in the 'Real-World Demo Clip' section of `data/README.md`: source (stock site link + creator + license, **or** location and date if self-recorded), duration and resolution
+- [x] Choose or record a 30-60 second clip: several people walking, fixed camera, preferably a high CCTV-like angle
+- [x] Upload it to `DRIVE_ROOT/videos/demo_mall.mp4`
+- [x] Fill in the 'Real-World Demo Clip' section of `data/README.md`: source (stock site link + creator + license, **or** location and date if self-recorded), duration and resolution
 
 ## Outputs
 
@@ -30,4 +30,4 @@ The clip Aizat used for testing (`DRIVE_ROOT/videos/sample_pedestrians.mp4`, eye
 
 ## Completion notes
 
-_To be filled in when the issue is done._
+Used a Pexels stock clip by German Korb (40 s, 1920x1080, 30 fps). Source, license and specs are recorded in data/README.md. Uploaded to Drive as videos/demo_mall.mp4.

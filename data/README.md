@@ -24,12 +24,13 @@ The dataset is **not** stored in this repository because it is too large for Git
 
 ## Real-World Demo Clip
 
-A short shopping-complex video (free stock footage or our own recording) is used only for the Gradio demo and qualitative discussion. It is not used for training or quantitative evaluation.
+A short stock video of people walking in a shopping mall is used only for the Gradio demo and qualitative discussion. It is not used for training or quantitative evaluation.
 
-| Item | Value |
-|---|---|
-| File | `DRIVE_ROOT/videos/demo_mall.mp4` |
-| Source | TBD (stock site link, creator and license, or "own recording") |
-| Location / date | TBD (if own recording) |
-| Duration | TBD |
-| Resolution / fps | TBD |
+- **File:** `DRIVE_ROOT/videos/demo_mall.mp4` (stored in Drive, not in this repository)
+- **Source:** "Busy Shopping Mall in Canada with Shoppers" on Pexels: https://www.pexels.com/video/busy-shopping-mall-in-canada-with-shoppers-30243435/
+- **Creator:** German Korb
+- **License:** Pexels License (free to use, no attribution required)
+- **Downloaded:** 18 December 2026
+- **Duration:** 40 seconds
+- **Resolution:** 1920 x 1080 at 30 fps (H.264 MP4)
+- **Camera:** fixed, high angle, looking down on a mall walkway
