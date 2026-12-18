@@ -54,9 +54,7 @@ We use **MOT17** from the MOTChallenge benchmark. The train/validation/test spli
 The dataset, model weights and videos are stored in a shared Google Drive folder called `PRDA_Final_Project`, not in GitHub.
 
 1. **Get access to the shared folder.** Aizat shares `PRDA_Final_Project` with everyone. Open it in Google Drive and choose **Organize → Add shortcut → My Drive**, so it appears at `MyDrive/PRDA_Final_Project` for every member.
-2. **Create a read-only GitHub token** so Colab can download this private repository: GitHub **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, repository `aizatsaidi/PRDA_Final_Project`, permission **Contents: Read-only**.
-3. **Save the token in Colab** by clicking the key icon (Secrets), then adding a secret named `GITHUB_TOKEN` with **Notebook access** turned on.
-4. **Run `notebooks/01_setup_colab.ipynb`** with a T4 GPU runtime. It mounts Drive, creates the shared folders, gets the code and checks all packages.
+2. **Run `notebooks/01_setup_colab.ipynb`** with a T4 GPU runtime. It mounts Drive, creates the shared folders, downloads the code and checks all packages. The repository is public, so no GitHub token is needed.
 
 The Colab copy of the repository is only for running code. Make all changes in your local folder and commit them with GitHub Desktop.
 

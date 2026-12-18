@@ -22,7 +22,7 @@ Create the shared Google Drive folder used by the whole group and a base Colab n
 
 ## Completion notes
 
-- Created `notebooks/01_setup_colab.ipynb`. It checks the GPU, mounts Drive, creates all shared subfolders automatically (`data/MOT17`, `data/mot17_yolo`, `weights`, `tracking_outputs`, `videos`), clones the private repo into Colab using a read-only token stored as the Colab secret `GITHUB_TOKEN`, installs `requirements.txt`, and checks every import.
+- Created `notebooks/01_setup_colab.ipynb`. It checks the GPU, mounts Drive, creates all shared subfolders automatically (`data/MOT17`, `data/mot17_yolo`, `weights`, `tracking_outputs`, `videos`), clones the repo into Colab, installs `requirements.txt`, and checks every import.
 - The last cell of the notebook has a setup block to copy into every new notebook.
 - Added a "Google Drive and Colab Setup" section to `README.md`.
 - Notebook run successfully in Colab on 16 Dec 2026. Drive folder `MyDrive/PRDA_Final_Project` created with all subfolders and shared with all members as Editor.
@@ -39,4 +39,5 @@ Create the shared Google Drive folder used by the whole group and a base Colab n
 | motmetrics | 1.4.0 |
 | deep_sort_realtime | imported OK |
 
-- **For each other member:** open the shared `PRDA_Final_Project` folder in Google Drive, choose **Organize → Add shortcut → My Drive**, create your own read-only `GITHUB_TOKEN` (see README), then run `notebooks/01_setup_colab.ipynb` once to check your setup.
+- **For each other member:** open the shared `PRDA_Final_Project` folder in Google Drive, choose **Organize → Add shortcut → My Drive** then run `notebooks/01_setup_colab.ipynb` once to check your setup.
+- 18 Dec 2026: the repository was made public, so the GitHub token step was removed from the README and all notebooks.
