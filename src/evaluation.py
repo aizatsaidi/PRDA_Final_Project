@@ -79,10 +79,13 @@ def build_accumulator(gt, hyp, iou_threshold=IOU_THRESHOLD):
     return acc
 
 
-def score_sequences(pairs, iou_threshold=IOU_THRESHOLD):
+def score_sequences(pairs, iou_threshold=IOU_THRESHOLD, max_frame=None):
     """Score several sequences for ONE configuration.
 
-    pairs : dict {sequence name: (gt_path, hyp_path)}
+    pairs     : dict {sequence name: (gt_path, hyp_path)}
+    max_frame : only score frames up to this number. Use it when the tracker was run on
+                the first N frames only (quick tests), otherwise every later frame would
+                count as missed people. None = score the whole sequence.
     Returns (table, accumulators)
       table        : one row per sequence plus an OVERALL row (percent values for MOTA etc.)
       accumulators : dict {sequence name: accumulator} (needed to find failure frames)
@@ -93,6 +96,9 @@ def score_sequences(pairs, iou_threshold=IOU_THRESHOLD):
     for seq, (gt_path, hyp_path) in pairs.items():
         gt = load_mot_file(gt_path, is_gt=True)
         hyp = load_mot_file(hyp_path, is_gt=False)
+        if max_frame:
+            gt = gt[gt["frame"] <= max_frame]
+            hyp = hyp[hyp["frame"] <= max_frame]
         if gt.empty:
             raise ValueError(f"No usable ground truth in {gt_path}")
         accs[seq] = build_accumulator(gt, hyp, iou_threshold)
