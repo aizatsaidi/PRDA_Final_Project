@@ -3,7 +3,7 @@
 - **GitHub issue:** #9
 - **Suggested owner:** Ali
 - **Depends on:** 06, 07
-- **Status:** Not started
+- **Status:** In progress (code ready and tested; waiting for issues 03 and 06 before the real run)
 
 ## Description
 
@@ -11,7 +11,7 @@ Score all four configurations (2 detectors x 2 trackers) against MOT17 ground tr
 
 ## Tasks
 
-- [ ] Create `notebooks/09_tracking_evaluation.ipynb` using `src/tracking.py`
+- [x] Create `notebooks/09_tracking_evaluation.ipynb` using `src/tracking.py`
 - [ ] Run all 4 configurations on the test split with identical settings
 - [ ] Compute MOTA, IDF1, ID switches, false positives, false negatives and FPS with `motmetrics`
 - [ ] Save the 2x2 results table to `results/tracking_results.csv`
@@ -27,4 +27,13 @@ Score all four configurations (2 detectors x 2 trackers) against MOT17 ground tr
 
 ## Completion notes
 
-_To be filled in when the issue is done._
+- Created `src/evaluation.py`, `notebooks/09_tracking_evaluation.ipynb`.
+- `src/evaluation.py`: loads MOT files, scores one or several sequences per configuration with `motmetrics` (MOTA, IDF1, ID switches, FP, FN, Precision, Recall, MT, ML, Frag; an OVERALL row when there are several sequences), finds typical failure frames (ID switch, missed small person), draws them (green = ground truth, orange = tracker), and makes the bar charts. Scoring rules are the same as the baseline in issue 05.
+- The notebook runs the 4 configurations (`nano_deepsort`, `nano_bytetrack`, `small_deepsort`, `small_bytetrack`) on `TEST_SEQUENCES` using `src/tracking.py`, then scores, saves and plots. Finished runs are skipped after a Colab disconnect (`RERUN = False`). Results are saved in `DRIVE_ROOT/results/`: `tracking_results.csv`, `tracking_results_per_sequence.csv`, `tracking_idf1.png`, `tracking_mota.png`, `tracking_id_switches.png`, `tracking_fps.png`, `failure_examples/`. Copy them into the local `results/` folder and commit.
+- `DRY_RUN = True` tests everything with pretrained weights on a few frames and writes to `results/dry_run/`. These numbers are NOT for the report.
+- Tested on CPU with a made-up ground truth: a perfect result scores 100 and ignores distractor rows and flag-0 rows, an empty result scores 0, a deliberate ID swap is counted as one switch and found as a failure example, and the plots are saved. Not yet run on real MOT17 data or on the T4.
+- **Remaining before this issue is Done:**
+  1. Set `TEST_SEQUENCES` to the test split from issue 03.
+  2. Run with `DRY_RUN = False` after issue 06 has saved `yolo_nano_best.pt` and `yolo_small_best.pt`.
+  3. Tick the remaining tasks, copy the results into `results/` and write the numbers in these notes.
+- For the report: the original MOT17 sequences stay in `data/MOT17/train/`, so scoring uses those folders (frames and ground truth), not the YOLO-format copies. The ground truth keeps heavily hidden people (visibility below 0.25, about 24% of boxes), which lowers Recall and MOTA for every configuration. Distractor classes are not ignored (see `src/evaluation.py`), so scores can be slightly below the official benchmark.
