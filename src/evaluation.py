@@ -226,8 +226,8 @@ def plot_metric_bars(results, metric, out_path, ylabel, title=None, percent=Fals
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(7, 4))
-    colors = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3", "#937860"]
+    fig, ax = plt.subplots(figsize=(max(7, 1.1 * len(results)), 4.5))
+    colors = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3", "#937860", "#DA8BC3", "#8C8C8C"]
     bars = ax.bar(results["config"], results[metric], color=colors[:len(results)])
     for b, v in zip(bars, results[metric]):
         ax.text(b.get_x() + b.get_width() / 2, b.get_height(), f"{v:g}", ha="center", va="bottom", fontsize=9)
