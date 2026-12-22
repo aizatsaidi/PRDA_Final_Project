@@ -3,7 +3,7 @@
 - **GitHub issue:** #9
 - **Suggested owner:** Ali
 - **Depends on:** 06, 07
-- **Status:** In progress (code ready and tested; waiting for issues 03 and 06 before the real run)
+- **Status:** In progress (code ready and tested; waiting for the fine-tuned weights from issue 06 before the real run)
 
 ## Description
 
@@ -33,7 +33,8 @@ Score all four configurations (2 detectors x 2 trackers) against MOT17 ground tr
 - `DRY_RUN = True` tests everything with pretrained weights on a few frames and writes to `results/dry_run/`. These numbers are NOT for the report.
 - Tested on CPU with a made-up ground truth: a perfect result scores 100 and ignores distractor rows and flag-0 rows, an empty result scores 0, a deliberate ID swap is counted as one switch and found as a failure example, and the plots are saved. Not yet run on real MOT17 data or on the T4.
 - **Remaining before this issue is Done:**
-  1. Set `TEST_SEQUENCES` to the test split from issue 03.
+  1. ~~Set `TEST_SEQUENCES` to the test split from issue 03.~~ Done: the notebook reads it from `src/split_dataset.py` (MOT17-09 and MOT17-11).
   2. Run with `DRY_RUN = False` after issue 06 has saved `yolo_nano_best.pt` and `yolo_small_best.pt`.
   3. Tick the remaining tasks, copy the results into `results/` and write the numbers in these notes.
 - For the report: the original MOT17 sequences stay in `data/MOT17/train/`, so scoring uses those folders (frames and ground truth), not the YOLO-format copies. The ground truth keeps heavily hidden people (visibility below 0.25, about 24% of boxes), which lowers Recall and MOTA for every configuration. Distractor classes are not ignored (see `src/evaluation.py`), so scores can be slightly below the official benchmark.
+- Dry run done in Colab on 19 Dec 2026 (pretrained weights, MOT17-09, first 150 frames; not for the report). It found and fixed a scoring bug: the first version scored the 150 tracked frames against the ground truth of all 525 frames, which gave Recall of about 14%. Scoring now takes `max_frame`. After the fix: Recall 68-73%, MOTA 49-54%, IDF1 72-76%, and ByteTrack is about 3x faster than DeepSORT (43-45 vs 15-17 FPS).
