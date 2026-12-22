@@ -1,0 +1,149 @@
+# 3. Research Methodology
+
+> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Sections marked **TODO** wait for issue 07/09 (Ali) and issue 11 (Izzuan). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
+
+## 3.1 Overview
+
+The system detects pedestrians in each video frame with a YOLO detector, then links the detections over time with a multi-object tracker so that every person keeps one identity (ID). The number of unique IDs gives a count of people, and the tracks can be used for footfall monitoring in a shopping complex.
+
+The study is designed as two controlled comparisons, each changing only one part of the pipeline:
+
+1. **Detector size:** YOLO11 nano vs YOLO11 small, with the tracker fixed to DeepSORT.
+2. **Tracker:** DeepSORT vs ByteTrack, with the detector fixed.
+
+A pretrained (not fine-tuned) YOLO11 nano + DeepSORT pipeline is used as the **baseline**.
+
+**TODO (figure):** pipeline diagram `report/figures/pipeline.png` - video frames → YOLO detector (person boxes + confidence) → tracker (DeepSORT or ByteTrack) → tracks with IDs → outputs (annotated video, unique person count, MOT-format file) → evaluation (motmetrics) / Gradio app.
+
+**Algorithm 1.** Pedestrian detection and tracking (format as a JICT algorithm box)
+
+```
+Input:  video V = {f_1, ..., f_T}, detector weights W, tracker type K ∈ {DeepSORT, ByteTrack},
+        confidence threshold τ = 0.40, image size 640
+Output: set of tracks Tr, unique person count N, average FPS
+
+1:  load YOLO detector with weights W; create tracker of type K (lost-track memory = 30 frames)
+2:  Tr ← ∅, IDs ← ∅
+3:  for t = 1 to T do
+4:      D_t ← YOLO(f_t, class = person, conf ≥ τ)          ▷ boxes (x, y, w, h) and scores
+5:      S_t ← K.update(D_t, f_t)                            ▷ match detections to existing tracks
+6:      for each confirmed track s in S_t do
+7:          Tr ← Tr ∪ {(t, s.id, s.box)};  IDs ← IDs ∪ {s.id}
+8:      end for
+9:  end for
+10: N ← |IDs|;  FPS ← T / (total detection + tracking time)
+11: return Tr, N, FPS
+```
+
+## 3.2 Dataset
+
+**Source.** The MOT17 benchmark from MOTChallenge [Milan2016] was used. It contains street, square and shopping-area videos with a bounding box and an identity label for every pedestrian in every frame. Only the 7 official training sequences can be used, because the official test sequences have no public labels. MOT17 stores each video three times (DPM, FRCNN and SDP copies) with identical images; only the FRCNN copy was kept so that no image appears twice. This gives **5,316 frames and 112,295 person boxes** (license CC BY-NC-SA 3.0).
+
+**Pre-processing.**
+
+1. Only ground-truth boxes with class 1 (pedestrian) and flag 1 ("considered") were kept (112,297 boxes).
+2. Boxes partly outside the image were cut at the image border, because YOLO rejects labels outside the image. Two boxes completely outside the image were removed (112,295 boxes left).
+3. Each frame received one YOLO label file (`0 centre_x centre_y width height`, normalised to 0-1).
+4. Images were not resized or changed; YOLO resizes them to 640 px during training and testing.
+
+About 24% of the kept boxes are people who are mostly hidden (MOT17 visibility below 0.25). They were kept so that the evaluation reflects real crowded scenes.
+
+**Split by sequence.** Neighbouring frames of a 14-30 FPS video are almost identical, so a random split by frame would place near-copies of training images in the test set (data leakage). Whole sequences were therefore assigned to one split only (Table 1). The two test sequences were chosen because they are closest to the case study: a shop entrance (MOT17-09) and the inside of a shopping mall (MOT17-11). The validation sequence was used only to choose the best training epoch (early stopping); the test sequences were not used to choose any setting.
+
+**Table 1.** Dataset split (MOT17, FRCNN copies)
+
+| Split | Sequences | Frames | Boxes | People (IDs) |
+|---|---|---:|---:|---:|
+| Train | MOT17-02, 04, 05, 13 | 3,237 | 84,697 | 388 |
+| Validation | MOT17-10 (shopping street at night) | 654 | 12,837 | 57 |
+| Test | MOT17-09 (shop entrance), MOT17-11 (inside a mall) | 1,425 | 14,761 | 101 |
+| **Total** | 7 sequences | **5,316** | **112,295** | **546** |
+
+Per-sequence details (scene, frame rate, people per frame, person size, share of hidden people) are in `data/README.md` and can be added as an appendix table.
+
+**Real-world demo clip.** A 40-second stock video of a shopping mall filmed from a high, fixed camera ("Busy Shopping Mall in Canada with Shoppers", German Korb, Pexels License, 1920 × 1080, 30 FPS) was used only for the Gradio demonstration and qualitative discussion, not for training or scoring.
+
+## 3.3 Detector: YOLO11 nano and small
+
+YOLO11 [Jocher2024] is a one-stage object detector that predicts boxes and class scores in a single pass, which makes it suitable for real-time video. Two sizes were compared: **nano** (2.6 M parameters, 5.5 MB) and **small** (9.4 M parameters, 19.1 MB). Both started from COCO-pretrained weights, in which "person" is already a class, and were fine-tuned on the MOT17 training split as a single class (person).
+
+Both models were trained with **identical settings** (Table 2), so model size is the only difference.
+
+**Table 2.** Training settings (identical for both models)
+
+| Setting | Value |
+|---|---|
+| Starting weights | `yolo11n.pt` / `yolo11s.pt` (COCO-pretrained) |
+| Epochs (maximum) | 30 |
+| Early stopping patience | 10 epochs without improvement on validation |
+| Image size | 640 × 640 |
+| Batch size | 16 |
+| Optimiser, initial learning rate | SGD, 0.01 |
+| Random seed | 42 (deterministic mode) |
+| Classes | 1 (person) |
+| Hardware | NVIDIA Tesla T4 (Google Colab) |
+
+The weights from the epoch with the best validation mAP@0.5:0.95 were kept (`best.pt`).
+
+## 3.4 Trackers: DeepSORT and ByteTrack
+
+**TODO (Ali, issue 07/09):** describe both trackers in 1-2 paragraphs each, with citations [Wojke2017] (DeepSORT) and [Zhang2022] (ByteTrack):
+
+- DeepSORT: Kalman filter motion prediction + appearance feature (MobileNet embedder) + Hungarian matching; a track is confirmed after `n_init = 3` detections.
+- ByteTrack: motion (IoU) matching only, no appearance model; matches high-confidence detections first, then low-confidence ones.
+
+Shared settings (from `src/tracking.py`, both trackers): detection confidence 0.40, image size 640, lost-track memory 30 frames, seed 42. DeepSORT only: `max_cosine_distance = 0.2`, `n_init = 3`. ByteTrack only: `track_low_thresh = 0.1`, `match_thresh = 0.8`, `track_high_thresh = new_track_thresh = 0.40`.
+
+Limitation to state: because both trackers receive only detections with confidence ≥ 0.40, ByteTrack's second matching step for low-confidence boxes is not used. This keeps the comparison controlled but does not show ByteTrack at its full strength.
+
+## 3.5 Experimental design
+
+| Experiment | Changed | Kept the same | Data | Issue |
+|---|---|---|---|---|
+| Baseline | - | pretrained YOLO11 nano + DeepSORT | test split | 05 |
+| E1: detector size (detection) | nano vs small | training settings, image size, test data | test split | 08 |
+| E2: tracker (tracking) | DeepSORT vs ByteTrack, for each detector | detector weights, confidence 0.40, image size, lost-track memory | test split | 09 |
+
+All experiments were run on the same NVIDIA Tesla T4 GPU in Google Colab.
+
+## 3.6 Evaluation metrics
+
+A predicted box and a ground-truth box are matched when their **Intersection over Union** is at least 0.5:
+
+$$\mathrm{IoU}(A, B) = \frac{|A \cap B|}{|A \cup B|}$$
+
+**Detection metrics** (issue 08, computed by Ultralytics):
+
+$$\mathrm{Precision} = \frac{TP}{TP + FP}, \qquad \mathrm{Recall} = \frac{TP}{TP + FN}$$
+
+Average Precision (AP) is the area under the precision-recall curve. **mAP@0.5** is AP at IoU 0.5 (one class, so mAP = AP), and **mAP@0.5:0.95** is the mean AP over the IoU thresholds 0.50, 0.55, ..., 0.95, which also rewards precise box positions. Precision and Recall are reported at the confidence that gives the best F1 score.
+
+**Tracking metrics** (issues 05 and 09, computed with `motmetrics`). The CLEAR MOT accuracy [Bernardin2008]:
+
+$$\mathrm{MOTA} = 1 - \frac{\sum_t \left( FN_t + FP_t + IDSW_t \right)}{\sum_t GT_t}$$
+
+where $FN_t$, $FP_t$ and $IDSW_t$ are missed people, false detections and identity switches in frame $t$, and $GT_t$ is the number of ground-truth people in frame $t$. The identity F1 score [Ristani2016] measures how consistently each person keeps the same ID:
+
+$$\mathrm{IDF1} = \frac{2\,IDTP}{2\,IDTP + IDFP + IDFN}$$
+
+An **ID switch** is counted each time a ground-truth person is matched to a different track ID than before. Ground truth for tracking uses the same filter as training (pedestrians, flag 1). Unlike the official MOTChallenge tool, distractor classes (e.g. static persons, reflections) are not ignored, so scores can be slightly lower than official benchmark numbers.
+
+**Speed.** Detector speed (issue 08) was measured one frame at a time (batch 1), as in live video, at confidence 0.40, with images already in memory. Both models were warmed up with 50 frames and then timed in 5 alternating rounds of 200 frames; the median round is reported. Both end-to-end time (pre-processing, network and non-maximum suppression) and network-only time were recorded. Tracking speed (issues 05 and 09) is frames per second for detection plus tracking, without drawing or saving video.
+
+## 3.7 Implementation
+
+| Item | Version |
+|---|---|
+| GPU | NVIDIA Tesla T4, 15 GB (Google Colab) |
+| Python | 3.13.18 |
+| PyTorch | 2.14.1 (CUDA 13.0) |
+| Ultralytics (YOLO11) | 8.4.253 for training and evaluation (8.4.240 at setup) |
+| deep_sort_realtime | DeepSORT with MobileNet appearance embedder |
+| motmetrics | 1.4.0 |
+| Gradio | 6.33.0 |
+
+All code, notebooks and settings are in the project repository (`notebooks/`, `src/`, `configs/`), and every experiment uses seed 42.
+
+## 3.8 Gradio application
+
+**TODO (Izzuan, issues 11-12):** describe the app: inputs (video upload, detector, tracker, confidence), outputs (annotated video, unique person count, FPS, summary table), how it reuses `src/tracking.py`, error handling, and a screenshot `report/figures/gradio_app.png`.

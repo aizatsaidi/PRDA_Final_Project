@@ -3,7 +3,7 @@
 - **GitHub issue:** #14
 - **Suggested owner:** All
 - **Depends on:** 08, 09
-- **Status:** Not started
+- **Status:** In progress (draft for detection and baseline written; tracker results TODO)
 
 ## Description
 
@@ -26,4 +26,5 @@ Write the Experimental Results and Discussion, and the Conclusion. This carries 
 
 ## Completion notes
 
-_To be filled in when the issue is done._
+- Draft in `report/results_discussion.md` (22 Dec 2026): 4.1 detector training (validation, overfitting), 4.2 detector comparison on the test split (E1), 4.3 baseline tracking, and 4.6 discussion and limitations are written from `results/`.
+- **Still TODO:** 4.4 tracker comparison and 4.5 error analysis (after issue 09), conclusion and abstract.
