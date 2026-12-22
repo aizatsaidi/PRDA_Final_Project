@@ -3,7 +3,7 @@
 - **GitHub issue:** #3
 - **Suggested owner:** Syabil
 - **Depends on:** 02
-- **Status:** In progress (split chosen, code tested, notebook still has to be run in Colab)
+- **Status:** Done
 
 ## Description
 
@@ -41,3 +41,4 @@ Split the converted dataset into train / validation / test **by sequence** (neve
 - **Remaining:** run `notebooks/03_split_dataset.ipynb` in Colab with the account that ran notebook 02 (CPU is enough). When it prints "Issue 03 split is complete in Drive.", set the status to Done.
 - **For issue 06:** wait until the split is complete in Drive, then run the training notebook. It needs no changes.
 - **For issues 05, 07, 08 and 09:** the test sequences are `["MOT17-09-FRCNN", "MOT17-11-FRCNN"]`. In notebook 09, set `TEST_SEQUENCES` to this list, or use `from src.split_dataset import SPLIT` and `SPLIT["test"]`. The original folders in `data/MOT17/train/` are not moved, so tracking still reads from there.
+- **Checked on 22 Dec 2026 (Drive):** the split notebook has been run. `images/` and `labels/` each contain `train` (MOT17-02, 04, 05, 13), `val` (MOT17-10) and `test` (MOT17-09, 11), and no sequence folders are left outside the splits. Issue 06 can start.
