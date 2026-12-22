@@ -1,0 +1,8 @@
+# MOT17 pedestrian dataset for Ultralytics YOLO (split by sequence, see data/README.md)
+# The sequence lists are defined once in src/split_dataset.py
+path: /content/drive/MyDrive/PRDA_Final_Project/data/mot17_yolo
+train: images/train   # MOT17-02, 04, 05, 13
+val: images/val       # MOT17-10
+test: images/test     # MOT17-09, 11
+names:
+  0: person
