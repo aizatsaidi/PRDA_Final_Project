@@ -1,6 +1,6 @@
 # 3. Research Methodology
 
-> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Sections marked **TODO** wait for issue 07/09 (Ali) and issue 11 (Izzuan). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
+> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09). Sections marked **TODO** wait for issue 11 (Izzuan). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
 
 ## 3.1 Overview
 
@@ -87,14 +87,27 @@ The weights from the epoch with the best validation mAP@0.5:0.95 were kept (`bes
 
 ## 3.4 Trackers: DeepSORT and ByteTrack
 
-**TODO (Ali, issue 07/09):** describe both trackers in 1-2 paragraphs each, with citations [Wojke2017] (DeepSORT) and [Zhang2022] (ByteTrack):
+A tracker links the detections of consecutive frames into tracks, so that each person keeps the same ID while they move through the video. Two trackers were compared. They differ in one main point: whether they look at what a person looks like (appearance) or only at where the person is (motion).
 
-- DeepSORT: Kalman filter motion prediction + appearance feature (MobileNet embedder) + Hungarian matching; a track is confirmed after `n_init = 3` detections.
-- ByteTrack: motion (IoU) matching only, no appearance model; matches high-confidence detections first, then low-confidence ones.
+**DeepSORT** [Wojke2017] extends the SORT tracker. A Kalman filter predicts where each existing track will be in the next frame. Every detection is then matched to a track by the Hungarian algorithm, using a cost that combines the distance in position (motion) with the cosine distance between appearance features. The appearance feature is a vector computed by a small CNN from the image crop of each detected person; here the default MobileNet embedder of the `deep_sort_realtime` package was used, without retraining. Because of the appearance feature, a person who was hidden for a short time can get the old ID back when they reappear. A new track is confirmed only after it has been matched in `n_init = 3` frames, which filters out one-frame false detections but delays the start of real tracks. The cost is speed: the CNN must run on every detected person in every frame.
 
-Shared settings (from `src/tracking.py`, both trackers): detection confidence 0.40, image size 640, lost-track memory 30 frames, seed 42. DeepSORT only: `max_cosine_distance = 0.2`, `n_init = 3`. ByteTrack only: `track_low_thresh = 0.1`, `match_thresh = 0.8`, `track_high_thresh = new_track_thresh = 0.40`.
+**ByteTrack** [Zhang2022] uses no appearance model. It also uses a Kalman filter, but matches detections to tracks only by the overlap (IoU) of their boxes, which is very cheap to compute. Its main idea is to keep low-confidence detections instead of discarding them: it first matches the high-confidence detections to the tracks, and then uses the low-confidence detections to match the tracks that are still unmatched. This helps to keep people who are partly hidden, because their detection scores drop but they are still there. The built-in ByteTrack of Ultralytics was used.
 
-Limitation to state: because both trackers receive only detections with confidence ≥ 0.40, ByteTrack's second matching step for low-confidence boxes is not used. This keeps the comparison controlled but does not show ByteTrack at its full strength.
+Both trackers were run on the output of the same detector with the same settings (Table 2b).
+
+**Table 2b.** Tracker settings (from `src/tracking.py`)
+
+| Setting | DeepSORT | ByteTrack |
+|---|---|---|
+| Minimum detection confidence | 0.40 | 0.40 |
+| Image size | 640 | 640 |
+| Lost-track memory (frames) | 30 | 30 |
+| Matching | motion + appearance, `max_cosine_distance = 0.2` | IoU only, `match_thresh = 0.8` |
+| Track confirmation | `n_init = 3` | `track_high_thresh = new_track_thresh = 0.40` |
+| Low-confidence matching | not used | `track_low_thresh = 0.1` (see limitation) |
+| Random seed | 42 | 42 |
+
+**Limitation.** Both trackers receive only detections with confidence at least 0.40. For ByteTrack this means that the second matching step for low-confidence boxes has almost no boxes to work with, so ByteTrack is not shown at its full strength. This keeps the comparison controlled (both trackers see exactly the same detections) but may underestimate ByteTrack.
 
 ## 3.5 Experimental design
 
