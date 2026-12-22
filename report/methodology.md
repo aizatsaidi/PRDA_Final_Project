@@ -13,7 +13,7 @@ The study is designed as two controlled comparisons, each changing only one part
 
 A pretrained (not fine-tuned) YOLO11 nano + DeepSORT pipeline is used as the **baseline**.
 
-**TODO (figure):** pipeline diagram `report/figures/pipeline.png` - video frames → YOLO detector (person boxes + confidence) → tracker (DeepSORT or ByteTrack) → tracks with IDs → outputs (annotated video, unique person count, MOT-format file) → evaluation (motmetrics) / Gradio app.
+**Figure 1.** Pedestrian detection and tracking pipeline (`report/figures/pipeline.png`). The detector is fine-tuned offline on the MOT17 training split; at run time each frame passes through the YOLO11 detector and the tracker, which produce tracks with person IDs, a unique person count and the processing speed. The outputs are scored in the evaluation and shown in the Gradio app.
 
 **Algorithm 1.** Pedestrian detection and tracking (format as a JICT algorithm box)
 
