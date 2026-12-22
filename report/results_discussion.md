@@ -100,7 +100,7 @@ MT = people tracked for at least 80% of their path, ML = people tracked for less
 
 | Detector | Tracker | MOTA | IDF1 | ID switches | FP | FN | Recall | MT |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Nano, pretrained | DeepSORT | **52.9** | **59.1** | 50 | 952 | 5,949 | 59.7 | 21 |
+| Nano, pretrained | DeepSORT | 52.9 | 59.1 | 50 | 952 | 5,949 | 59.7 | 21 |
 | Nano, fine-tuned | DeepSORT | 51.4 | 49.8 | 55 | 1,130 | 5,988 | 59.4 | 21 |
 | Nano, pretrained | ByteTrack | 52.3 | 54.1 | 72 | 1,036 | 5,939 | 59.8 | 23 |
 | Nano, fine-tuned | ByteTrack | 50.9 | 58.9 | 67 | 1,201 | 5,985 | 59.5 | 22 |
