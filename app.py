@@ -1,5 +1,5 @@
 """
-Gradio app for pedestrian detection and tracking (issue 11).
+Gradio app for pedestrian detection and tracking (issues 11 and 12).
 
 The user uploads a video, chooses a detector (YOLO nano / small), a tracker
 (DeepSORT / ByteTrack) and a confidence threshold. The app runs the shared
@@ -31,7 +31,8 @@ DRIVE_ROOT = "/content/drive/MyDrive/PRDA_Final_Project"
 
 # Weights folder: the Drive folder in Colab, otherwise a folder called "weights"
 # next to this file (copy yolo_nano_best.pt and yolo_small_best.pt into it).
-WEIGHTS_DIR = os.path.join(DRIVE_ROOT, "weights") if os.path.isdir(DRIVE_ROOT) else "weights"
+IN_COLAB = os.path.isdir(DRIVE_ROOT)
+WEIGHTS_DIR = os.path.join(DRIVE_ROOT, "weights") if IN_COLAB else "weights"
 
 DETECTORS = {
     "YOLO nano": "yolo_nano_best.pt",
@@ -41,6 +42,9 @@ TRACKERS = {
     "DeepSORT": "deepsort",
     "ByteTrack": "bytetrack",
 }
+
+# Video types the app accepts
+ALLOWED_EXTENSIONS = (".mp4", ".avi", ".mov", ".mkv", ".webm")
 
 
 # ---------------------------------------------------------------------------
@@ -52,6 +56,20 @@ def count_frames(video_path):
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) if cap.isOpened() else 0
     cap.release()
     return total
+
+
+def check_video(video_path):
+    """Stop early with a clear message if the file is not a readable video."""
+    extension = os.path.splitext(video_path)[1].lower()
+    if extension not in ALLOWED_EXTENSIONS:
+        raise gr.Error(f"Unsupported file type '{extension}'. "
+                       "Please upload an MP4, AVI, MOV, MKV or WEBM video.")
+    cap = cv2.VideoCapture(video_path)
+    readable = cap.isOpened() and cap.read()[0]
+    cap.release()
+    if not readable:
+        raise gr.Error("The video could not be read. The file may be corrupted. "
+                       "Please try another video.")
 
 
 def to_browser_video(path):
@@ -75,9 +93,12 @@ def track_video(video_path, detector, tracker, conf, progress=gr.Progress()):
     if video_path is None:
         raise gr.Error("Please upload a video first.")
 
+    check_video(video_path)
+
     weights = os.path.join(WEIGHTS_DIR, DETECTORS[detector])
     if not os.path.exists(weights):
-        raise gr.Error(f"Weights file not found: {weights}")
+        raise gr.Error(f"Weights file not found: {weights}. "
+                       "Copy the .pt file into the weights folder (see README).")
 
     total_frames = count_frames(video_path)
     work_dir = tempfile.mkdtemp(prefix="tracking_")
@@ -100,6 +121,8 @@ def track_video(video_path, detector, tracker, conf, progress=gr.Progress()):
         )
     except (FileNotFoundError, ValueError) as error:
         raise gr.Error(str(error))
+    except Exception as error:
+        raise gr.Error(f"Something went wrong while tracking: {error}")
 
     shown_video = to_browser_video(result["video_path"])
 
@@ -138,4 +161,5 @@ demo = gr.Interface(
 )
 
 if __name__ == "__main__":
-    demo.launch()
+    # In Colab a public link is needed to open the app from your own browser.
+    demo.launch(share=IN_COLAB)
