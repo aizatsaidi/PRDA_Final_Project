@@ -1,6 +1,6 @@
 # 4. Experimental Results and Discussion
 
-> **Draft status (22 Dec 2026).** Sections 4.1-4.3 use final results from issues 05, 06 and 08. Sections 4.4 and 4.5 were added on 23 Dec 2026 from issue 09 (Ali). Every number here comes from a file in `results/`; keep it that way. Figure and table numbers will be fixed in the final formatting (issue 15).
+> **Draft status (22 Dec 2026).** Sections 4.1-4.3 use final results from issues 05, 06 and 08. Sections 4.4 and 4.5 were added on 23 Dec 2026 from issue 09 (Ali); Section 4.6 from issue 12 (Izzuan) and the Gradio limitation in Section 4.7 on 23 Dec 2026. Every number here comes from a file in `results/`; keep it that way. Figure and table numbers will be fixed in the final formatting (issue 15).
 
 ## 4.1 Detector training (validation split)
 
@@ -134,12 +134,35 @@ The failure images were produced by `notebooks/09_tracking_evaluation.ipynb` for
 
 **What the examples show.**
 
-1. The main cause of errors is **occlusion by other people**, especially when two or three people walk close together or a small person stands next to an adult. This matches the high number of missed people (FN) in Table 7 and the high share of heavily hidden ground-truth boxes (about 24%, Section 4.6).
+1. The main cause of errors is **occlusion by other people**, especially when two or three people walk close together or a small person stands next to an adult. This matches the high number of missed people (FN) in Table 7 and the high share of heavily hidden ground-truth boxes (about 24%, Section 4.7).
 2. **Both trackers fail in this situation**, but in different ways: ByteTrack, which uses only box overlap, hands an ID from one person to another when boxes overlap. DeepSORT loses a hidden person and starts a new track after they reappear. Neither the appearance model nor the 30-frame memory fixed these cases.
 3. A tracker can only follow people that the detector finds. Most missed people are a detector problem, so a better detector (Section 4.4) helps more than a different tracker.
 4. These examples are chosen to show typical failures, not to measure how often they happen. They all come from one video, so they should not be taken as the complete list of failure types.
 
-## 4.6 Discussion and limitations
+## 4.6 Gradio application test
+
+All four configurations were run in the app (Section 3.8) on two inputs: the 40-second mall demo clip (1920 × 1080, 1,210 frames) and the MOT17-09 test video converted to a video file (525 frames, 26 labelled people). The confidence threshold was 0.40 in every run.
+
+**Table 10.** Gradio app runs (`results/app_test_log.md`)
+
+| Input | Detector | Tracker | Unique IDs | FPS |
+|---|---|---|---:|---:|
+| Mall demo clip | Nano | DeepSORT | 192 | 7.9 |
+| Mall demo clip | Nano | ByteTrack | 296 | 44.0 |
+| Mall demo clip | Small | DeepSORT | 252 | 4.1 |
+| Mall demo clip | Small | ByteTrack | 404 | 40.2 |
+| MOT17-09 | Nano | DeepSORT | 38 | 12.8 |
+| MOT17-09 | Nano | ByteTrack | 53 | 46.5 |
+| MOT17-09 | Small | DeepSORT | 47 | 11.8 |
+| MOT17-09 | Small | ByteTrack | 76 | 43.7 |
+
+All eight runs finished without errors and showed the annotated video, the count, the FPS and the summary table, and all four error cases in Table 2c showed the expected message.
+
+**The unique ID count is not a headcount.** MOT17-09 has 26 labelled people, but the app reported between 38 and 76 IDs. Every time a track is lost and the person is found again with a new ID, the count goes up by one. The count is therefore a measure of how much the tracks break up, and it follows the ID switch results of Section 4.4: ByteTrack, which had more ID switches, gave more IDs than DeepSORT with both detectors (53 vs 38 with nano, 76 vs 47 with small), and small gave more IDs than nano. For footfall monitoring this means the raw count of the app would overestimate the number of visitors.
+
+**Speed in the app.** ByteTrack ran at 40-47 FPS and DeepSORT at 4-13 FPS, so the ranking of Section 4.4 is the same. DeepSORT was slowest on the crowded high-resolution demo clip (4.1 FPS with small), because it computes an appearance feature for every detected person, and this clip has many people per frame. The app FPS is lower than in Table 7 (for example 46.5 vs 59.2 FPS for nano + ByteTrack); the runs were made in a different Colab session and timing varies between sessions (Section 4.7, limitation 5), and repeated runs of the same configuration gave 7.5 and 7.9 FPS. Only the large differences should be read from Table 10.
+
+## 4.7 Discussion and limitations
 
 **Trade-offs found so far.**
 
@@ -155,5 +178,6 @@ The failure images were produced by `notebooks/09_tracking_evaluation.ipynb` for
 4. **Evaluation rules.** Distractor classes were not ignored as in the official MOTChallenge evaluation, so scores may be slightly lower than benchmark numbers.
 5. **Hardware.** Speed was measured only on an NVIDIA T4 GPU in Google Colab, where timing varies between runs; results on CPUs or edge devices may differ, especially for the nano vs small comparison.
 6. **Tracker settings.** Both trackers used detections with confidence ≥ 0.40, so ByteTrack's matching of low-confidence detections was not used.
+7. **Person count.** The unique ID count of the app overestimates the real number of people (38-76 IDs for 26 people on MOT17-09, Section 4.6), because broken tracks get new IDs. It cannot be used as a visitor count without correction.
 
 **Future work.** Lower learning rate or a frozen backbone for fine-tuning; more varied training scenes (e.g. MOT20 or self-recorded mall footage with labels); speed tests on CPU and edge devices; ByteTrack with its full low-confidence matching; and calibration of person counts against manually counted mall footage.

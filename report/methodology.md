@@ -1,6 +1,6 @@
 # 3. Research Methodology
 
-> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09). Sections marked **TODO** wait for issue 11 (Izzuan). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
+> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). The only open **TODO** is the app screenshot (Figure 2). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
 
 ## 3.1 Overview
 
@@ -159,4 +159,23 @@ All code, notebooks and settings are in the project repository (`notebooks/`, `s
 
 ## 3.8 Gradio application
 
-**TODO (Izzuan, issues 11-12):** describe the app: inputs (video upload, detector, tracker, confidence), outputs (annotated video, unique person count, FPS, summary table), how it reuses `src/tracking.py`, error handling, and a screenshot `report/figures/gradio_app.png`.
+The pipeline was packaged as a web application with Gradio (`app.py`), so that a user without programming knowledge, such as a mall manager, can run it on their own video. The app has no tracking code of its own: it calls the same `run_tracking()` function in `src/tracking.py` that produced the results in Section 4. The app and the experiments therefore use the same detectors, trackers and settings (Table 2b).
+
+**Inputs.** The user uploads a video (MP4, AVI, MOV, MKV or WEBM) and chooses the detector (fine-tuned YOLO11 nano or small), the tracker (DeepSORT or ByteTrack) and the detection confidence threshold with a slider from 0.10 to 0.90. The slider starts at 0.40, the value used in all experiments.
+
+**Outputs.** After processing, the app shows (1) the annotated video with a box and an ID for every tracked person, (2) the number of unique IDs, (3) the average speed in FPS for detection and tracking, and (4) a summary table with the chosen settings, the number of frames, the unique ID count and the FPS. A progress bar shows which frame is being processed. The output video is re-encoded to H.264 with ffmpeg so that it plays in any web browser.
+
+**Error handling.** Wrong input stops the app with a clear message instead of a crash (Table 2c). Any other failure during tracking is caught and shown as a general error message.
+
+**Table 2c.** Error cases handled by the app (tested, `results/app_test_log.md`)
+
+| Case | Message shown to the user |
+|---|---|
+| No file uploaded | Please upload a video first. |
+| Wrong file type (e.g. `.txt`) | Unsupported file type. Please upload an MP4, AVI, MOV, MKV or WEBM video. |
+| Corrupted or unreadable video | The video could not be read. The file may be corrupted. Please try another video. |
+| Weights file missing | Weights file not found, with the expected path. |
+
+**Running the app.** The app runs in Google Colab with a T4 GPU, using the weights in the shared Drive folder, and opens through a public Gradio link (`demo.launch(share=True)`). It can also run on a local computer when the two weight files are copied into a `weights/` folder. The steps are in the README ("Running the App"). The test of all four configurations is reported in Section 4.6.
+
+**Figure 2.** The Gradio application. **TODO (Izzuan):** add a screenshot after a finished run as `report/figures/gradio_app.png`, showing the inputs on the left and the tracked video, count, FPS and summary table on the right.
