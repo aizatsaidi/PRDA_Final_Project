@@ -68,11 +68,23 @@ Training and evaluation are run in Google Colab (GPU). The dataset and trained w
 
 ## Running the App
 
+The app needs the fine-tuned weights `yolo_nano_best.pt` and `yolo_small_best.pt` (shared Drive folder, `weights/`).
+
+**In Colab (recommended, GPU):** run the setup block from `notebooks/01_setup_colab.ipynb`, then run this in a new cell and open the public link:
+
+```python
+import app
+app.demo.launch(share=True, debug=True)
+```
+
+**Locally:** put the two `.pt` files in a folder called `weights/` next to `app.py`, then run:
+
 ```bash
+pip install -r requirements.txt
 python app.py
 ```
 
-Then open the local URL shown in the terminal.
+Then open the local URL shown in the terminal. Upload a video, choose a detector, a tracker and a confidence threshold, then click Submit.
 
 ## Workflow
 
