@@ -40,14 +40,17 @@
 
 ## Citation keys used in the other sections (remove this part in the final report)
 
-Replace these keys in `introduction.md` and `methodology.md` with the numbers:
+Replace these keys in `introduction.md`, `methodology.md` and `results_discussion.md` with the numbers:
 
 | Key | Number |
 |---|---|
+| [Schrijvers2020] | [1] |
+| [Paolanti2020] | [2] |
 | [Jocher2024] | [3] |
 | [Wojke2017] | [4] |
 | [Zhang2022] | [5] |
 | [Milan2016] | [6] |
+| [Du2023] | [10] |
 | [Bernardin2008] | [15] |
 | [Ristani2016] | [16] |
 

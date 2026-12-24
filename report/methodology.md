@@ -1,6 +1,6 @@
 # 3. Research Methodology
 
-> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). The only open **TODO** is the app screenshot (Figure 2). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
+> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
 
 ## 3.1 Overview
 
@@ -178,4 +178,4 @@ The pipeline was packaged as a web application with Gradio (`app.py`), so that a
 
 **Running the app.** The app runs in Google Colab with a T4 GPU, using the weights in the shared Drive folder, and opens through a public Gradio link (`demo.launch(share=True)`). It can also run on a local computer when the two weight files are copied into a `weights/` folder. The steps are in the README ("Running the App"). The test of all four configurations is reported in Section 4.6.
 
-**Figure 2.** The Gradio application. **TODO (Izzuan):** add a screenshot after a finished run as `report/figures/gradio_app.png`, showing the inputs on the left and the tracked video, count, FPS and summary table on the right.
+**Figure 2.** The Gradio application after a finished run on the mall demo clip with YOLO11 nano and DeepSORT (`report/figures/gradio_app.png`). The inputs are on the left; the tracked video with IDs, the unique ID count, the average FPS and the summary table are on the right.

@@ -1,8 +1,8 @@
 # 1. Introduction
 
-> **Draft status (23 Dec 2026).** The objectives O1-O4 match the Conclusion (Section 5); keep them in the same words. Citation keys in square brackets must be replaced by IEEE numbers from `report/references.md` (issue 04). Add 1-2 cited sources for the background claims in the first paragraph if the literature review (issue 04) provides them.
+> **Draft status (23 Dec 2026).** The objectives O1-O4 match the Conclusion (Section 5); keep them in the same words. Citation keys in square brackets must be replaced by IEEE numbers from `report/references.md` (issue 04). Sources [1] and [2] of the reference list are cited in the first paragraph.
 
-Shopping complexes need to know how many people visit, where they walk and when areas become crowded. This information helps managers plan staff, manage queues and crowd safety, and judge which shop locations attract visitors. Counting by hand is slow and covers only short periods, while most complexes already have fixed surveillance cameras that record all day. Computer vision can turn these recordings into visitor data automatically, without extra hardware.
+Shopping complexes need to know how many people visit, where they walk and when areas become crowded. This information helps managers plan staff, manage queues and crowd safety, and judge which shop locations attract visitors [Schrijvers2020], [Paolanti2020]. Counting by hand is slow and covers only short periods, while most complexes already have fixed surveillance cameras that record all day. Computer vision can turn these recordings into visitor data automatically, without extra hardware.
 
 Two steps are needed. A **detector** finds every person in each video frame, and a **multi-object tracker** links these detections from frame to frame so that each person keeps one identity (ID). From the tracks, the system can count unique visitors and follow their movement. Modern one-stage detectors such as YOLO [Jocher2024] are fast enough for real-time video, and tracking-by-detection methods such as DeepSORT [Wojke2017] and ByteTrack [Zhang2022] are widely used on pedestrian benchmarks such as MOTChallenge [Milan2016].
 
