@@ -4,7 +4,7 @@
 
 ## 4.1 Detector training (validation split)
 
-Both detectors were fine-tuned with identical settings (Table 2) and scored on the validation sequence MOT17-10 (654 frames, 12,837 boxes) after every epoch.
+Both detectors were fine-tuned with identical settings (Table 2) and scored on the validation sequence MOT17-10 (654 frames, 12,837 boxes) after every epoch. The results of the best epoch are given in Table 3.
 
 **Table 3.** Validation results of the best epoch (`results/training_settings.csv`)
 
@@ -86,7 +86,7 @@ MT = people tracked for at least 80% of their path, ML = people tracked for less
 | Small | DeepSORT | 60.6 | 49.1 | 46 | 58.3 | 61.5 | 25 |
 | Small | ByteTrack | 59.2 | 57.4 | 51 | 57.8 | 66.2 | 42 |
 
-**Figure Z.** Tracking results of all configurations: (a) `results/tracking_mota.png`, (b) `results/tracking_idf1.png`, (c) `results/tracking_id_switches.png`, (d) `results/tracking_fps.png`. The charts also contain the pretrained reference rows of Table 9.
+**Figure Z.** Tracking results of all configurations (`report/figures/tracking_results.png`, drawn from `results/tracking_results.csv`): (a) MOTA, (b) IDF1, (c) ID switches, (d) speed. The pretrained detectors are the reference rows of Table 9.
 
 **Does the better detector improve tracking?** Yes, and more than the detection results suggest. Small beats nano by 7.7 points MOTA with DeepSORT and 7.4 with ByteTrack, and Recall rises from 59.4% to 68.2%. The number of missed people (FN) falls by about 21.5% with both trackers (5,988 to 4,701 and 5,985 to 4,692), and 14 more people are tracked for most of their path (MT 21 to 35 with DeepSORT). The gain is not free: small has more ID switches (55 to 71 with DeepSORT, 67 to 93 with ByteTrack). A likely reason is that it finds more people, including more people in crowded and partly hidden situations, so there are more chances to lose an ID; this was not tested separately.
 

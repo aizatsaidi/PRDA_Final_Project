@@ -34,6 +34,8 @@ The choice of metric also affects the conclusion. MOTA [15] combines missed peop
 
 ## 2.5 Comparison of the reviewed studies
 
+Table L1 summarises the main studies by method, data, key result and main limitation for this project.
+
 **Table L1.** Summary of the main studies
 
 | Study | Method | Data | Key result | Main limitation for this project |

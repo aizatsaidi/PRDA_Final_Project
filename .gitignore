@@ -36,3 +36,6 @@ flagged/
 Thumbs.db
 .vscode/
 .idea/
+
+# Word lock files
+~$*
