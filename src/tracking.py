@@ -9,6 +9,11 @@ Both trackers use the SAME detector weights, the SAME confidence threshold,
 the SAME image size and the SAME lost-track memory (30 frames), so the only
 thing that changes between two runs is the tracker itself.
 
+Optional "full ByteTrack" (issue 18): run_tracking(..., tracker="bytetrack", bytetrack_full=True)
+lets the detector pass boxes down to confidence 0.1 to ByteTrack. ByteTrack still starts and
+first-matches tracks only with boxes of at least CONF_THRESHOLD (0.40) and uses the boxes between
+0.1 and 0.40 only in its second matching step. The default (bytetrack_full=False) is unchanged.
+
 Results can be saved in MOTChallenge format:
     frame,id,x,y,w,h,conf,-1,-1,-1
 """
@@ -168,13 +173,18 @@ class _DeepSortRunner:
 class _ByteTrackRunner:
     """YOLO detector + ByteTrack (built into Ultralytics)."""
 
-    def __init__(self, model, conf, imgsz, device, config_path):
+    def __init__(self, model, conf, imgsz, device, config_path, detect_conf=None):
+        # conf        : the confidence written into the ByteTrack config as track_high_thresh and
+        #               new_track_thresh (tracks start and are first-matched with these boxes)
+        # detect_conf : lowest confidence the detector passes to the tracker. None = conf (default).
+        #               Full ByteTrack uses BT_LOW_THRESH so the second matching step gets boxes.
         self.model, self.conf, self.imgsz, self.device = model, conf, imgsz, device
         self.config_path = config_path
+        self.detect_conf = conf if detect_conf is None else detect_conf
 
     def update(self, frame):
         res = self.model.track(frame, persist=True, tracker=self.config_path,
-                               classes=[PERSON_CLASS], conf=self.conf, imgsz=self.imgsz,
+                               classes=[PERSON_CLASS], conf=self.detect_conf, imgsz=self.imgsz,
                                device=self.device, verbose=False)[0]
         out = []
         if res.boxes is None or res.boxes.id is None:
@@ -209,7 +219,7 @@ def _draw(frame, tracks, n_unique):
 # ---------------------------------------------------------------------------
 def run_tracking(source, weights, tracker, out_dir=None, seq_name=None, video_path=None,
                  conf=CONF_THRESHOLD, imgsz=IMG_SIZE, max_frames=None, device=None,
-                 progress=None):
+                 progress=None, bytetrack_full=False):
     """Detect and track pedestrians with YOLO + DeepSORT or YOLO + ByteTrack.
 
     Parameters
@@ -225,6 +235,10 @@ def run_tracking(source, weights, tracker, out_dir=None, seq_name=None, video_pa
     max_frames : stop after this many frames (None = whole input)
     device     : "cpu", "0", ... (None = let Ultralytics choose)
     progress   : optional function called as progress(frames_done)
+    bytetrack_full : ByteTrack only. False (default) = the tracker only gets boxes with confidence
+                 of at least `conf`. True = the detector passes boxes down to BT_LOW_THRESH (0.1);
+                 ByteTrack still starts and first-matches tracks with boxes of at least `conf`
+                 and uses the lower boxes only in its second matching step (issue 18).
 
     Returns
     -------
@@ -240,6 +254,8 @@ def run_tracking(source, weights, tracker, out_dir=None, seq_name=None, video_pa
     tracker = str(tracker).lower()
     if tracker not in TRACKERS:
         raise ValueError(f"tracker must be one of {TRACKERS}, got '{tracker}'")
+    if bytetrack_full and tracker != "bytetrack":
+        raise ValueError("bytetrack_full=True only works with tracker='bytetrack'")
 
     random.seed(SEED)
     np.random.seed(SEED)
@@ -259,7 +275,8 @@ def run_tracking(source, weights, tracker, out_dir=None, seq_name=None, video_pa
     else:
         cfg_dir = out_dir or os.getcwd()
         cfg = _write_bytetrack_config(os.path.join(cfg_dir, "bytetrack_config.yaml"), conf)
-        runner = _ByteTrackRunner(model, conf, imgsz, device, cfg)
+        runner = _ByteTrackRunner(model, conf, imgsz, device, cfg,
+                                  detect_conf=min(BT_LOW_THRESH, conf) if bytetrack_full else None)
 
     all_tracks, unique_ids = [], set()
     writer = None
