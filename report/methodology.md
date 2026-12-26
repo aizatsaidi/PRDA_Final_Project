@@ -1,6 +1,6 @@
 # 3. Research Methodology
 
-> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
+> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). Section 3.3 and the E0 row of Section 3.5 were updated on 26 Dec 2026 with the improved fine-tuning (issue 17). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
 
 ## 3.1 Overview
 
@@ -65,25 +65,25 @@ Per-sequence details (scene, frame rate, people per frame, person size, share of
 
 ## 3.3 Detector: YOLO11 nano and small
 
-YOLO11 [Jocher2024] is a one-stage object detector that predicts boxes and class scores in a single pass, which makes it suitable for real-time video. Two sizes were compared: **nano** (2.6 M parameters, 5.5 MB) and **small** (9.4 M parameters, 19.1 MB). Both started from COCO-pretrained weights, in which "person" is already a class, and were fine-tuned on the MOT17 training split as a single class (person).
+YOLO11 [Jocher2024] is a one-stage object detector that predicts boxes and class scores in a single pass, which makes it suitable for real-time video. Two sizes were compared: **nano** (2.6 M parameters, 5.5 MB) and **small** (9.4 M parameters, 19.2 MB). Both started from COCO-pretrained weights, in which "person" is already a class, and were fine-tuned on the MOT17 training split as a single class (person).
 
-Both models were trained with **identical settings** (Table 2), so model size is the only difference.
+Each model was fine-tuned with three set-ups (Table 2). The first (**original**) used SGD with an initial learning rate of 0.01. Because both models overfitted after the first epoch with this set-up (Section 4.1), two gentler set-ups were then tested: **A**, a 10 times lower learning rate (0.001), and **B**, the same lower learning rate with the first 10 layers (the backbone) frozen, so that they keep their COCO features. All other settings were identical for both models and all set-ups, so only the model size or the set-up changes between two runs.
 
-**Table 2.** Training settings (identical for both models)
+**Table 2.** Training set-ups
 
-| Setting | Value |
-|---|---|
-| Starting weights | `yolo11n.pt` / `yolo11s.pt` (COCO-pretrained) |
-| Epochs (maximum) | 30 |
-| Early stopping patience | 10 epochs without improvement on validation |
-| Image size | 640 × 640 |
-| Batch size | 16 |
-| Optimiser, initial learning rate | SGD, 0.01 |
-| Random seed | 42 (deterministic mode) |
-| Classes | 1 (person) |
-| Hardware | NVIDIA Tesla T4 (Google Colab) |
+| Setting | Original | A: lower learning rate | B: lower learning rate + frozen backbone |
+|---|---|---|---|
+| Initial learning rate (SGD) | 0.01 | 0.001 | 0.001 |
+| Frozen layers | none | none | first 10 (backbone) |
+| Epochs (maximum) | 30 | 50 | 50 |
+| Early stopping patience | 10 epochs | 15 epochs | 15 epochs |
+| Starting weights | COCO-pretrained `yolo11n.pt` / `yolo11s.pt` | same | same |
+| Image size, batch size | 640 × 640, 16 | same | same |
+| Optimiser, random seed | SGD, 42 (deterministic mode) | same | same |
+| Classes | 1 (person) | same | same |
+| Hardware | NVIDIA Tesla T4 (Google Colab) | same | same |
 
-The weights from the epoch with the best validation mAP@0.5:0.95 were kept (`best.pt`).
+For every run, the weights from the epoch with the best validation mAP@0.5:0.95 were kept (`best.pt`). For each model, the set-up with the highest validation mAP@0.5:0.95 was then chosen as the **final detector**. The test split was not used for this choice. Set-up A was chosen for both models (Section 4.1), and all detection and tracking results in Section 4 use these final weights unless stated otherwise.
 
 ## 3.4 Trackers: DeepSORT and ByteTrack
 
@@ -113,6 +113,7 @@ Both trackers were run on the output of the same detector with the same settings
 
 | Experiment | Changed | Kept the same | Data | Issue |
 |---|---|---|---|---|
+| E0: fine-tuning set-up | original vs A vs B (Table 2), for each model | data, image size, batch size, optimiser, seed | training split; chosen on the validation split | 06, 17 |
 | Baseline | - | pretrained YOLO11 nano + DeepSORT | test split | 05 |
 | E1: detector size (detection) | nano vs small | training settings, image size, test data | test split | 08 |
 | E2: tracker (tracking) | DeepSORT vs ByteTrack, for each detector | detector weights, confidence 0.40, image size, lost-track memory | test split | 09 |
