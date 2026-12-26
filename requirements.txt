@@ -8,3 +8,5 @@ matplotlib
 motmetrics
 tabulate
 lap
+# Official HOTA code (issue 20), fixed to one version. The zip link works without git
+trackeval @ https://github.com/JonathonLuiten/TrackEval/archive/12c8791b303e0a0b50f753af204249e622d0281a.zip
