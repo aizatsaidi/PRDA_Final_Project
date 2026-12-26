@@ -1,6 +1,6 @@
 # 3. Research Methodology
 
-> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). Section 3.3 and the E0 row of Section 3.5 were updated on 26 Dec 2026 with the improved fine-tuning (issue 17); the full ByteTrack paragraph in 3.4 and the E2 row with issue 18. Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
+> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). Section 3.3 and the E0 row of Section 3.5 were updated on 26 Dec 2026 with the improved fine-tuning (issue 17); the full ByteTrack paragraph in 3.4 and the E2 row with issue 18; HOTA, the official MOT17 rule and counting accuracy in 3.6 and the E3 row with issues 19 and 20 (27 Dec 2026). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
 
 ## 3.1 Overview
 
@@ -116,7 +116,8 @@ Both trackers were run on the output of the same detector with the same settings
 | E0: fine-tuning set-up | original vs A vs B (Table 2), for each model | data, image size, batch size, optimiser, seed | training split; chosen on the validation split | 06, 17 |
 | Baseline | - | pretrained YOLO11 nano + DeepSORT | test split | 05 |
 | E1: detector size (detection) | nano vs small | training settings, image size, test data | test split | 08 |
-| E2: tracker (tracking) | DeepSORT vs ByteTrack vs full ByteTrack, for each detector | detector weights, confidence 0.40 for starting tracks, image size, lost-track memory | test split | 09, 18 |
+| E2: tracker (tracking) | DeepSORT vs ByteTrack vs full ByteTrack, for each detector | detector weights, confidence 0.40 for starting tracks, image size, lost-track memory | test split | 09, 18, 20 |
+| E3: counting method | raw vs filtered vs line-crossing count, for each E2 configuration | tracker outputs of E2; line per video chosen from the ground truth | test split | 19 |
 
 All experiments were run on the same NVIDIA Tesla T4 GPU in Google Colab.
 
@@ -143,6 +144,14 @@ $$\mathrm{IDF1} = \frac{2\,IDTP}{2\,IDTP + IDFP + IDFN}$$
 An **ID switch** is counted each time a ground-truth person is matched to a different track ID than before. Ground truth for tracking uses the same filter as training (pedestrians, flag 1). Unlike the official MOTChallenge tool, distractor classes (e.g. static persons, reflections) are not ignored, so scores can be slightly lower than official benchmark numbers.
 
 **Speed.** Detector speed (issue 08) was measured one frame at a time (batch 1), as in live video, at confidence 0.40, with images already in memory. Both models were warmed up with 50 frames and then timed in 5 alternating rounds of 200 frames; the median round is reported. Both end-to-end time (pre-processing, network and non-maximum suppression) and network-only time were recorded. Tracking speed (issues 05 and 09) is frames per second for detection plus tracking, without drawing or saving video.
+
+**HOTA** [Luiten2021] combines detection and identity in one score that gives both equal weight. For an IoU threshold $\alpha$, it is the geometric mean of the detection accuracy (DetA) and the association accuracy (AssA), and the final score is averaged over 19 thresholds from 0.05 to 0.95:
+
+$$\text{HOTA} = \frac{1}{19}\sum_{\alpha} \sqrt{\text{DetA}_\alpha \cdot \text{AssA}_\alpha}$$
+
+HOTA, DetA and AssA were computed with the official TrackEval code from the same tracker files and the same ground truth (pedestrians marked as considered). MOTA, IDF1 and ID switches from TrackEval agreed with the motmetrics values (IDF1 identical, MOTA within 0.1 points), so the report uses the motmetrics values everywhere else. TrackEval also gives scores under the **official MOT17 rule**, which removes tracker boxes that match a distractor (for example static people or reflections); these are reported where they change a conclusion.
+
+**Counting accuracy.** The visitor count was measured in three ways on every tracker output: the **raw count** (number of different track IDs, as shown by the app), the **filtered count** (only IDs tracked for at least 15 frames, about 0.5 s) and the **line-crossing count** (people whose bottom-centre point moves across a virtual line, each ID counted at most once per direction). The true count of each method is the same method applied to the ground truth. The line was placed per video using the ground truth only: of six candidate lines (horizontal and vertical at 25%, 50% and 75% of the image), the one crossed by the most ground-truth people was used for every tracker. The error is $|N_\text{count} - N_\text{true}| / N_\text{true}$ per video. Errors are averaged over the two videos instead of being computed from the summed counts, because an over-count on one video and an under-count on the other would otherwise cancel.
 
 ## 3.7 Implementation
 

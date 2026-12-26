@@ -53,5 +53,6 @@ Replace these keys in `introduction.md`, `methodology.md` and `results_discussio
 | [Du2023] | [10] |
 | [Bernardin2008] | [15] |
 | [Ristani2016] | [16] |
+| [Luiten2021] | [17] |
 
 IEEE numbers follow the order in which sources first appear in the report. This list assumes that [1] and [2] are cited in the first paragraph of the Introduction, for example after "judge which shop locations attract visitors". If they are not added there, the list must be renumbered.
