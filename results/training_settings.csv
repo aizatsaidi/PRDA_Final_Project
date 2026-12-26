@@ -1,3 +1,7 @@
-model,weights_start,epochs_set,epochs_run,best_epoch,imgsz,batch,optimizer,lr0,patience,seed,train_minutes,val_precision,val_recall,val_mAP50,val_mAP50_95
-nano,yolo11n.pt,30,11,1,640,16,SGD,0.01,10,42,12.7,0.7488,0.4745,0.5688,0.2742
-small,yolo11s.pt,30,11,1,640,16,SGD,0.01,10,42,13.8,0.7895,0.555,0.6537,0.3116
+model,setup,weights_start,epochs_set,epochs_run,best_epoch,imgsz,batch,optimizer,lr0,freeze_layers,patience,seed,train_minutes,val_precision,val_recall,val_mAP50,val_mAP50_95
+nano,original,yolo11n.pt,30,11,1,640,16,SGD,0.01,0,10,42,12.7,0.7488,0.4745,0.5688,0.2742
+nano,lr001,yolo11n.pt,50,19,4,640,16,SGD,0.001,0,15,42,22.9,0.7469,0.4955,0.5889,0.295
+nano,freeze,yolo11n.pt,50,19,4,640,16,SGD,0.001,10,15,42,21.8,0.7656,0.4764,0.5788,0.2896
+small,original,yolo11s.pt,30,11,1,640,16,SGD,0.01,0,10,42,13.8,0.7895,0.555,0.6537,0.3116
+small,lr001,yolo11s.pt,50,19,4,640,16,SGD,0.001,0,15,42,23.2,0.8057,0.5554,0.6599,0.3386
+small,freeze,yolo11s.pt,50,17,2,640,16,SGD,0.001,10,15,42,19.9,0.7666,0.568,0.6646,0.3363

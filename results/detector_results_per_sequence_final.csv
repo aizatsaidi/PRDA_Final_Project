@@ -1,0 +1,7 @@
+model,test_part,precision,recall,mAP50,mAP50_95,inference_ms_batch16
+nano,ALL (test split),0.8607,0.6687,0.7541,0.5191,2.74
+nano,MOT17-09,0.773,0.7194,0.7914,0.4996,2.78
+nano,MOT17-11,0.926,0.6418,0.7278,0.5266,2.61
+small,ALL (test split),0.9129,0.706,0.8035,0.563,5.0
+small,MOT17-09,0.9156,0.7536,0.8527,0.563,4.89
+small,MOT17-11,0.9165,0.6773,0.7761,0.5629,5.02

@@ -1,0 +1,3 @@
+model,precision,recall,mAP50,mAP50_95,fps,ms_per_frame_mean,ms_per_frame_p95,network_ms,network_fps,fps_min_round,fps_max_round,params_millions,file_size_mb,gpu
+nano,0.8607,0.6687,0.7541,0.5191,83.5,11.98,14.63,8.36,119.7,61.4,85.1,2.6,5.5,Tesla T4
+small,0.9129,0.706,0.8035,0.563,71.7,13.95,20.08,9.79,102.2,61.1,85.4,9.43,19.2,Tesla T4

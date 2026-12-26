@@ -1,0 +1,7 @@
+model,setup,lr0,freeze_layers,epochs_run,best_epoch,train_minutes,val_precision,val_recall,val_mAP50,val_mAP50_95
+nano,original,0.01,0,11,1,12.7,0.7488,0.4745,0.5688,0.2742
+nano,lr001,0.001,0,19,4,22.9,0.7469,0.4955,0.5889,0.295
+nano,freeze,0.001,10,19,4,21.8,0.7656,0.4764,0.5788,0.2896
+small,original,0.01,0,11,1,13.8,0.7895,0.555,0.6537,0.3116
+small,lr001,0.001,0,19,4,23.2,0.8057,0.5554,0.6599,0.3386
+small,freeze,0.001,10,17,2,19.9,0.7666,0.568,0.6646,0.3363
