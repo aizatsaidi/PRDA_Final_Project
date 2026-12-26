@@ -1,0 +1,3 @@
+sequence,orientation,fraction,position_px,true_in,true_out,true_total
+MOT17-09-FRCNN,v,0.75,1440,16,4,20
+MOT17-11-FRCNN,h,0.5,540,27,11,38
