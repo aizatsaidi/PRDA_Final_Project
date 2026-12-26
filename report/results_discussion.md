@@ -1,53 +1,65 @@
 # 4. Experimental Results and Discussion
 
-> **Draft status (22 Dec 2026).** Sections 4.1-4.3 use final results from issues 05, 06 and 08. Sections 4.4 and 4.5 were added on 23 Dec 2026 from issue 09 (Ali); Section 4.6 from issue 12 (Izzuan) and the Gradio limitation in Section 4.7 on 23 Dec 2026. Every number here comes from a file in `results/`; keep it that way. Figure and table numbers will be fixed in the final formatting (issue 15).
+> **Draft status (22 Dec 2026).** Sections 4.1-4.3 use final results from issues 05, 06 and 08. Sections 4.4 and 4.5 were added on 23 Dec 2026 from issue 09 (Ali); Section 4.6 from issue 12 (Izzuan) and the Gradio limitation in Section 4.7 on 23 Dec 2026. Sections 4.1 and 4.2 were updated on 26 Dec 2026 with the final weights of issue 17. **Sections 4.3-4.7 still use the issue 06 weights and will be updated after issue 18 (and 19, 20).** Every number here comes from a file in `results/`; keep it that way. Figure and table numbers will be fixed in the final formatting (issue 15).
 
 ## 4.1 Detector training (validation split)
 
-Both detectors were fine-tuned with identical settings (Table 2) and scored on the validation sequence MOT17-10 (654 frames, 12,837 boxes) after every epoch. The results of the best epoch are given in Table 3.
+Both detectors were fine-tuned with the three set-ups of Table 2 and scored on the validation sequence MOT17-10 (654 frames, 12,837 boxes) after every epoch. The results of the best epoch of each run are given in Table 3.
 
-**Table 3.** Validation results of the best epoch (`results/training_settings.csv`)
+**Table 3.** Validation results of the best epoch of each run (`results/training_settings.csv`)
 
-| Model | Epochs run | Best epoch | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 | Training time |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| YOLO11 nano | 11 / 30 | 1 | 0.749 | 0.475 | 0.569 | 0.274 | 12.7 min |
-| YOLO11 small | 11 / 30 | 1 | **0.790** | **0.555** | **0.654** | **0.312** | 13.8 min |
+| Model | Set-up | Epochs run | Best epoch | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 | Training time |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| YOLO11 nano | Original | 11 / 30 | 1 | 0.749 | 0.475 | 0.569 | 0.274 | 12.7 min |
+| YOLO11 nano | **A (final)** | 19 / 50 | 4 | 0.747 | **0.496** | **0.589** | **0.295** | 22.9 min |
+| YOLO11 nano | B | 19 / 50 | 4 | **0.766** | 0.476 | 0.579 | 0.290 | 21.8 min |
+| YOLO11 small | Original | 11 / 30 | 1 | 0.790 | 0.555 | 0.654 | 0.312 | 13.8 min |
+| YOLO11 small | **A (final)** | 19 / 50 | 4 | **0.806** | 0.555 | 0.660 | **0.339** | 23.2 min |
+| YOLO11 small | B | 17 / 50 | 2 | 0.767 | **0.568** | **0.665** | 0.336 | 19.9 min |
 
-**Figure X.** Training curves: `results/yolo_nano_training_curves.png` and `results/yolo_small_training_curves.png` (box loss and validation mAP per epoch).
+**Figure X.** Training curves of the original set-up: `results/yolo_nano_training_curves.png` and `results/yolo_small_training_curves.png` (box loss and validation mAP per epoch).
 
-Both models reached their best validation score in the **first epoch**, and early stopping ended training after 11 epochs. The curves show the typical sign of **overfitting**: the training box loss keeps falling (nano 1.53 → 1.08, small 1.37 → 0.95), while the validation box loss stays flat or rises and validation mAP@0.5 drops (nano 0.569 → about 0.53, small 0.654 → about 0.60). Three causes are likely:
+**Figure X2.** Training curves of set-up A (final weights): `results/yolo_nano_lr001_training_curves.png` and `results/yolo_small_lr001_training_curves.png`.
+
+**Original set-up: early overfitting.** Both models reached their best validation score in the **first epoch**, and early stopping ended training after 11 epochs. The curves (Figure X) show the typical sign of **overfitting**: the training box loss keeps falling (nano 1.53 → 1.08, small 1.37 → 0.95), while the validation box loss stays flat or rises and validation mAP@0.5 drops (nano 0.569 → about 0.53, small 0.654 → about 0.60). Three causes are likely:
 
 - **Little variety in the training data.** Only four training scenes are available, and MOT17-04 alone holds 56% of the training boxes (a high-angle street at night).
 - **A different validation scene.** MOT17-10 is a shopping street at night with small people (median height 10.6% of the image), unlike most training frames.
-- **Strong starting weights.** The COCO-pretrained models already detect people well. Fine-tuning with a learning rate of 0.01 moves the weights away from this good starting point faster than the small dataset can replace it.
+- **Strong starting weights.** The COCO-pretrained models already detect people well. Fine-tuning with a learning rate of 0.01 may move the weights away from this good starting point faster than the small dataset can replace it.
 
-The larger model was better on every validation metric (+8.5 points mAP@0.5, +8.0 points Recall) at almost the same training time.
+**Gentler fine-tuning.** The third cause was tested with set-ups A and B. The 10 times lower learning rate (A) gave the best validation mAP@0.5:0.95 for both models: +2.1 points for nano (0.274 → 0.295) and +2.7 points for small (0.312 → 0.339), and the best epoch moved from 1 to 4. Freezing the backbone as well (B) gave no further gain on this measure (nano 0.290, small 0.336). Small B had the highest mAP@0.5 (0.665 vs 0.660), but this difference is small and the choice rule used mAP@0.5:0.95. Set-up A was therefore chosen as the final weights for both models.
+
+The lower learning rate reduced the damage, but it did **not** remove the overfitting. With set-up A (Figure X2), the training box loss still falls steadily (nano 1.63 → 1.05, small 1.48 → 0.89) while the validation box loss stays flat (nano about 1.80-1.86, small about 1.66-1.73), and validation mAP slowly decreases after the best epoch until early stopping ends training after 19 epochs. The learning rate was therefore only part of the problem. The results point to the first two causes, too little variety in the training scenes and the gap to the night-time validation scene, as the main limit, which a different set-up cannot fix; more varied training data would be needed (Section 4.7).
+
+With the final weights, the larger model is again better on almost every validation metric (+7.1 points mAP@0.5, +5.9 points Recall, +4.4 points mAP@0.5:0.95).
 
 ## 4.2 Detector comparison on the test split (Experiment E1)
 
-**Table 4.** Detection accuracy and speed on the test split, MOT17-09 + MOT17-11 (`results/detector_results.csv`)
+**Table 4.** Detection accuracy and speed of the final detectors on the test split, MOT17-09 + MOT17-11 (`results/detector_results_final.csv`)
 
 | Model | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 | End-to-end FPS, median (range of 5 rounds) | Network time, batch 1 | Network time per image, batch 16 | Parameters | File size |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| YOLO11 nano | 0.857 | 0.660 | 0.747 | 0.492 | **85.6** (61.6-87.0) | 8.1 ms | **2.9 ms** | 2.6 M | 5.5 MB |
-| YOLO11 small | **0.923** | **0.694** | **0.791** | **0.523** | 79.7 (65.1-84.9) | 8.8 ms | 5.1 ms | 9.4 M | 19.1 MB |
+| YOLO11 nano | 0.861 | 0.669 | 0.754 | 0.519 | **83.5** (61.4-85.1) | **8.4 ms** | **2.7 ms** | 2.6 M | 5.5 MB |
+| YOLO11 small | **0.913** | **0.706** | **0.803** | **0.563** | 71.7 (61.1-85.4) | 9.8 ms | 5.0 ms | 9.4 M | 19.2 MB |
 
-**Table 5.** mAP@0.5 per test video (`results/detector_results_per_sequence.csv`)
+**Table 5.** mAP@0.5 per test video (`results/detector_results_per_sequence_final.csv`)
 
 | Test video | Scene | Nano | Small | Difference |
 |---|---|---:|---:|---:|
-| MOT17-09 | Shop entrance | 0.779 | **0.852** | +0.073 |
-| MOT17-11 | Inside a shopping mall | 0.724 | **0.756** | +0.032 |
+| MOT17-09 | Shop entrance | 0.791 | **0.853** | +0.062 |
+| MOT17-11 | Inside a shopping mall | 0.728 | **0.776** | +0.048 |
 
-**Figure Y.** `results/detector_comparison.png` (accuracy metrics and end-to-end FPS).
+**Figure Y.** Final detectors on the test split (`report/figures/detector_comparison_final.png`, drawn from `results/detector_results_final.csv`): (a) accuracy metrics and (b) end-to-end FPS, median of 5 rounds; the error bars show the slowest and fastest round.
 
-**Accuracy.** YOLO11 small is more accurate on every metric and on both test videos: +4.4 points mAP@0.5, +3.4 points Recall and +6.6 points Precision on the whole test split. The largest gain is at the shop entrance (+7.3 points mAP@0.5), mainly because nano makes many more false detections there (Precision 0.770 vs 0.922). Recall stays below 0.70 for both models; part of the reason is that about 24% of the ground-truth boxes in MOT17 are people who are mostly hidden.
+**Accuracy.** YOLO11 small is more accurate on every metric and on both test videos: +4.9 points mAP@0.5, +3.7 points Recall and +5.2 points Precision on the whole test split. The largest gain is at the shop entrance (+6.2 points mAP@0.5), mainly because nano makes many more false detections there (Precision 0.773 vs 0.916). Recall stays near 0.70 or below for both models; part of the reason is that about 24% of the ground-truth boxes in MOT17 are people who are mostly hidden.
 
-**Speed.** The speed difference is much smaller than the difference in model size. Small has 3.6× more parameters, and when the GPU is fully busy (batch 16) it needs 1.75× more network time per image (5.1 vs 2.9 ms). One frame at a time, as in live tracking, both models spend most of the time on fixed work that does not depend on model size (resizing the image, copying it to the GPU, non-maximum suppression). Nano is then only about 7% faster (85.6 vs 79.7 FPS), and the timing rounds of the two models overlap (61.6-87.0 vs 65.1-84.9 FPS), so on a T4 GPU this difference is small and not clearly reliable.
+**Effect of the improved fine-tuning.** Compared with the original weights of issue 06 (`results/detector_results.csv`), the final weights are better on the test split for both models: nano mAP@0.5 0.747 → 0.754 and mAP@0.5:0.95 0.492 → 0.519; small mAP@0.5 0.791 → 0.803 and mAP@0.5:0.95 0.523 → 0.563. The gain is largest for mAP@0.5:0.95, so the main effect is better-fitting boxes rather than finding more people (Recall +0.9 and +1.2 points). Small's Precision fell slightly (0.923 → 0.913). The test split was not used to choose the weights, so this is a fair check that the choice made on the validation video carries over.
 
-**Test vs validation.** Both models score higher on the test split than on the validation split (e.g. small mAP@0.5 0.791 vs 0.654). The validation video (MOT17-10, night, small people) is harder than the two test videos, where people appear much larger in the image (median height 26.4% and 33.2% of the image vs 10.6%).
+**Speed.** The speed difference is much smaller than the difference in model size. Small has 3.6× more parameters, and when the GPU is fully busy (batch 16) it needs 1.85× more network time per image (5.0 vs 2.7 ms). One frame at a time, as in live tracking, both models spend most of the time on fixed work that does not depend on model size (resizing the image, copying it to the GPU, non-maximum suppression). In this run nano was 16% faster end-to-end (83.5 vs 71.7 FPS), while in the issue 08 run with the original weights it was only 7% faster (85.6 vs 79.7 FPS). The timing rounds of the two models overlap almost completely (61.4-85.1 vs 61.1-85.4 FPS), so the end-to-end difference on a T4 GPU is not reliable; repeated runs are needed to measure it.
 
-**Choice of detector.** Both detectors run well above the 25-30 FPS of a normal camera on a T4 GPU, so for a shopping-complex system with a GPU, **YOLO11 small is the better choice**: it is clearly more accurate at almost the same speed. Nano would only be preferred on weaker hardware (CPU or edge devices), where network time dominates; this was not measured.
+**Test vs validation.** Both models score higher on the test split than on the validation split (e.g. small mAP@0.5 0.803 vs 0.660). The validation video (MOT17-10, night, small people) is harder than the two test videos, where people appear much larger in the image (median height 26.4% and 33.2% of the image vs 10.6%).
+
+**Choice of detector.** Both detectors run well above the 25-30 FPS of a normal camera on a T4 GPU, so for a shopping-complex system with a GPU, **YOLO11 small is the better choice**: it is clearly more accurate at a small speed cost. Nano would only be preferred on weaker hardware (CPU or edge devices), where network time dominates; this was not measured.
 
 ## 4.3 Baseline tracking: pretrained YOLO11 nano + DeepSORT
 
@@ -60,7 +72,7 @@ The larger model was better on every validation metric (+8.5 points mAP@0.5, +8.
 
 - **Missed people are the main error.** False negatives (1,987 and 3,962) are 4-9 times more than false positives (about 450-500). The tracker rarely invents a person (Precision 87-92%) but misses about 40% of them (Recall 58-63%).
 - **People counts are wrong in both directions.** At the shop entrance the tracker created 39 IDs for 26 real people (over-count), because people who were briefly hidden came back with a new ID (36 ID switches). Inside the mall it created only 51 IDs for 75 people (under-count), because many people were never detected. A footfall count based on track IDs would therefore need calibration before it could be used in a shopping complex.
-- **DeepSORT is the speed bottleneck.** The detector alone runs at about 86 FPS (Table 4), but detection plus DeepSORT runs at only 12-14 FPS, below real time, because DeepSORT computes an appearance feature for every detected person in every frame.
+- **DeepSORT is the speed bottleneck.** The detector alone runs at about 72-86 FPS (Table 4), but detection plus DeepSORT runs at only 12-14 FPS, below real time, because DeepSORT computes an appearance feature for every detected person in every frame.
 
 ## 4.4 Tracker comparison (Experiment E2)
 
