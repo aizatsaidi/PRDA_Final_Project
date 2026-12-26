@@ -1,6 +1,6 @@
 # 3. Research Methodology
 
-> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). Section 3.3 and the E0 row of Section 3.5 were updated on 26 Dec 2026 with the improved fine-tuning (issue 17). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
+> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). Section 3.3 and the E0 row of Section 3.5 were updated on 26 Dec 2026 with the improved fine-tuning (issue 17); the full ByteTrack paragraph in 3.4 and the E2 row with issue 18. Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
 
 ## 3.1 Overview
 
@@ -107,7 +107,7 @@ Both trackers were run on the output of the same detector with the same settings
 | Low-confidence matching | not used | `track_low_thresh = 0.1` (see limitation) |
 | Random seed | 42 | 42 |
 
-**Limitation.** Both trackers receive only detections with confidence at least 0.40. For ByteTrack this means that the second matching step for low-confidence boxes has almost no boxes to work with, so ByteTrack is not shown at its full strength. This keeps the comparison controlled (both trackers see exactly the same detections) but may underestimate ByteTrack.
+**Full ByteTrack.** In the main comparison both trackers receive only detections with confidence of at least 0.40. This keeps the comparison controlled (both trackers see exactly the same detections), but for ByteTrack it means that the second matching step for low-confidence boxes has almost no boxes to work with. A third configuration, **full ByteTrack**, was therefore added. It changes one thing: the detector passes boxes down to confidence 0.1 to ByteTrack. Tracks are still started and first matched only with boxes of at least 0.40 (`track_high_thresh = new_track_thresh = 0.40`), and the boxes between 0.1 and 0.40 are used only in the second matching step. All other settings are those of Table 2b.
 
 ## 3.5 Experimental design
 
@@ -116,7 +116,7 @@ Both trackers were run on the output of the same detector with the same settings
 | E0: fine-tuning set-up | original vs A vs B (Table 2), for each model | data, image size, batch size, optimiser, seed | training split; chosen on the validation split | 06, 17 |
 | Baseline | - | pretrained YOLO11 nano + DeepSORT | test split | 05 |
 | E1: detector size (detection) | nano vs small | training settings, image size, test data | test split | 08 |
-| E2: tracker (tracking) | DeepSORT vs ByteTrack, for each detector | detector weights, confidence 0.40, image size, lost-track memory | test split | 09 |
+| E2: tracker (tracking) | DeepSORT vs ByteTrack vs full ByteTrack, for each detector | detector weights, confidence 0.40 for starting tracks, image size, lost-track memory | test split | 09, 18 |
 
 All experiments were run on the same NVIDIA Tesla T4 GPU in Google Colab.
 

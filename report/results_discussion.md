@@ -1,6 +1,6 @@
 # 4. Experimental Results and Discussion
 
-> **Draft status (22 Dec 2026).** Sections 4.1-4.3 use final results from issues 05, 06 and 08. Sections 4.4 and 4.5 were added on 23 Dec 2026 from issue 09 (Ali); Section 4.6 from issue 12 (Izzuan) and the Gradio limitation in Section 4.7 on 23 Dec 2026. Sections 4.1 and 4.2 were updated on 26 Dec 2026 with the final weights of issue 17. **Sections 4.3-4.7 still use the issue 06 weights and will be updated after issue 18 (and 19, 20).** Every number here comes from a file in `results/`; keep it that way. Figure and table numbers will be fixed in the final formatting (issue 15).
+> **Draft status (22 Dec 2026).** Sections 4.1-4.3 use final results from issues 05, 06 and 08. Sections 4.4 and 4.5 were added on 23 Dec 2026 from issue 09 (Ali); Section 4.6 from issue 12 (Izzuan) and the Gradio limitation in Section 4.7 on 23 Dec 2026. Sections 4.1 and 4.2 were updated on 26 Dec 2026 with the final weights of issue 17. Sections 4.4, 4.5 and the trade-offs in 4.7 were updated on 26 Dec 2026 with the final tracking run of issue 18. **Section 4.6 and the conclusion and abstract still wait for issues 19 and 20.** Every number here comes from a file in `results/`; keep it that way. Figure and table numbers will be fixed in the final formatting (issue 15).
 
 ## 4.1 Detector training (validation split)
 
@@ -76,79 +76,93 @@ With the final weights, the larger model is again better on almost every validat
 
 ## 4.4 Tracker comparison (Experiment E2)
 
-Both fine-tuned detectors were combined with both trackers (four configurations) and scored on the two test videos together (101 people, 1,425 frames). All settings were identical (Table 2b). Each configuration was run once.
+Both final detectors were combined with DeepSORT, ByteTrack and full ByteTrack (six configurations) and scored on the two test videos together (101 people, 1,425 frames). All settings were identical (Table 2b), and each configuration was run once. The results are given in Table 7, Table 8 and Figure Z.
 
-**Table 7.** Tracking results on the test split, MOT17-09 + MOT17-11 (`results/tracking_results.csv`)
+**Table 7.** Tracking results of the final detectors on the test split, MOT17-09 + MOT17-11 (`results/tracking_results_final.csv`)
 
-| Detector | Tracker | MOTA | IDF1 | ID switches | FP | FN | Recall | MT | ML | FPS |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Nano | DeepSORT | 51.4 | 49.8 | **55** | **1,130** | 5,988 | 59.4 | 21 | 41 | 12.7 |
-| Nano | ByteTrack | 50.9 | 58.9 | 67 | 1,201 | 5,985 | 59.5 | 22 | 41 | **59.2** |
-| Small | DeepSORT | **59.1** | 56.8 | 71 | 1,259 | 4,701 | **68.2** | **35** | 34 | 11.3 |
-| Small | ByteTrack | 58.3 | **62.9** | 93 | 1,372 | 4,692 | **68.2** | 34 | **32** | 55.8 |
+| Detector | Tracker | MOTA | IDF1 | ID switches | FP | FN | Recall | MT | ML | Frag | FPS |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Nano | DeepSORT | 52.6 | 53.4 | **52** | 1,158 | 5,784 | 60.8 | 25 | 40 | 197 | 12.5 |
+| Nano | ByteTrack | 52.2 | 55.1 | 65 | 1,227 | 5,758 | 61.0 | 26 | 40 | 222 | **60.7** |
+| Nano | Full ByteTrack | 54.1 | 54.7 | 58 | 1,482 | 5,242 | 64.5 | 29 | 37 | 115 | 59.9 |
+| Small | DeepSORT | **60.2** | 60.5 | 67 | **868** | 4,947 | 66.5 | 30 | 38 | 198 | 11.5 |
+| Small | ByteTrack | 59.8 | **62.4** | 67 | 955 | 4,909 | 66.7 | 32 | 34 | 201 | 54.3 |
+| Small | Full ByteTrack | 59.1 | 61.2 | 70 | 1,409 | **4,552** | **69.2** | **38** | **32** | **124** | 54.2 |
 
-MT = people tracked for at least 80% of their path, ML = people tracked for less than 20%. MOTA, IDF1, Recall in %.
+MT = people tracked for at least 80% of their path, ML = people tracked for less than 20%, Frag = number of times a track is interrupted. MOTA, IDF1, Recall in %.
 
-**Table 8.** Per test video (`results/tracking_results_per_sequence.csv`)
+**Table 8.** Per test video (`results/tracking_results_per_sequence_final.csv`)
 
 | Detector | Tracker | MOT17-09 MOTA | MOT17-09 IDF1 | MOT17-09 ID sw. | MOT17-11 MOTA | MOT17-11 IDF1 | MOT17-11 ID sw. |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Nano | DeepSORT | 46.8 | 49.2 | 33 | 54.0 | 50.1 | 22 |
-| Nano | ByteTrack | 46.6 | 56.9 | 34 | 53.3 | 60.1 | 33 |
-| Small | DeepSORT | 60.6 | 49.1 | 46 | 58.3 | 61.5 | 25 |
-| Small | ByteTrack | 59.2 | 57.4 | 51 | 57.8 | 66.2 | 42 |
+| Nano | DeepSORT | 47.3 | 51.2 | 34 | 55.6 | 54.8 | 18 |
+| Nano | ByteTrack | 46.8 | 52.0 | 32 | 55.3 | 57.0 | 33 |
+| Nano | Full ByteTrack | 48.8 | 50.6 | 30 | 57.0 | 57.3 | 28 |
+| Small | DeepSORT | 62.1 | 52.7 | 48 | 59.1 | 65.1 | 19 |
+| Small | ByteTrack | 62.0 | 60.8 | 29 | 58.6 | 63.3 | 38 |
+| Small | Full ByteTrack | 59.7 | 60.3 | 35 | 58.8 | 61.8 | 35 |
 
-**Figure Z.** Tracking results of all configurations (`report/figures/tracking_results.png`, drawn from `results/tracking_results.csv`): (a) MOTA, (b) IDF1, (c) ID switches, (d) speed. The pretrained detectors are the reference rows of Table 9.
+**Figure Z.** Tracking results of the final detectors (`report/figures/tracking_results_final.png`, drawn from `results/tracking_results_final.csv`): (a) MOTA, (b) IDF1, (c) ID switches, (d) missed people, (e) fragmentation and (f) speed.
 
-**Does the better detector improve tracking?** Yes, and more than the detection results suggest. Small beats nano by 7.7 points MOTA with DeepSORT and 7.4 with ByteTrack, and Recall rises from 59.4% to 68.2%. The number of missed people (FN) falls by about 21.5% with both trackers (5,988 to 4,701 and 5,985 to 4,692), and 14 more people are tracked for most of their path (MT 21 to 35 with DeepSORT). The gain is not free: small has more ID switches (55 to 71 with DeepSORT, 67 to 93 with ByteTrack). A likely reason is that it finds more people, including more people in crowded and partly hidden situations, so there are more chances to lose an ID; this was not tested separately.
+**Does the better detector improve tracking?** Yes, clearly. Small beats nano by 7.6 points MOTA with both DeepSORT and ByteTrack and by 5.0 points with full ByteTrack. With small, about 15% fewer people are missed (FN 5,784 to 4,947 with DeepSORT and 5,758 to 4,909 with ByteTrack), there are 22-25% fewer false positives (1,158 to 868 and 1,227 to 955), and 5-6 more people are tracked for most of their path (MT). IDF1 rises by 7.1 (DeepSORT) and 7.3 (ByteTrack) points. The number of ID switches does not fall with the better detector (52 to 67 with DeepSORT, 65 to 67 with ByteTrack); a likely reason is that small finds more people in crowded and partly hidden situations, where IDs are easiest to lose, but this was not tested separately.
 
-**Does the appearance model of DeepSORT reduce ID switches?** Yes, consistently, but not by a large amount. DeepSORT has fewer ID switches than ByteTrack with both detectors (55 vs 67 with nano, 18% fewer; 71 vs 93 with small, 24% fewer), and also on each of the four video and detector combinations in Table 8. On MOT17-09 the differences are only 1 and 5 switches, so they are small; on MOT17-11 they are larger (22 vs 33 and 25 vs 42). For comparison, the pretrained baseline had 36 switches on MOT17-09 (Table 6). The fine-tuned nano detector gives 33-34 there, and the small detector 46-51, because it tracks more people.
+**Does the appearance model of DeepSORT reduce ID switches?** Not consistently. With small, DeepSORT and ByteTrack have exactly the same number of ID switches (67), and the two test videos disagree: DeepSORT has more at the shop entrance (MOT17-09: 48 vs 29) and fewer inside the mall (MOT17-11: 19 vs 38). With nano, DeepSORT has fewer overall (52 vs 65), but the whole difference comes from MOT17-11 (18 vs 33); at the shop entrance the two are almost equal (34 vs 32). With the issue 06 weights, DeepSORT had fewer ID switches in every case (Section 4.7 discusses this). The effect of the appearance model on ID switches therefore depends on the detector weights and the scene, and the data do not support a general claim in either direction. This matches the literature, where two published comparisons also disagree (Section 2.3).
 
-**Which tracker is better in total?** The trackers are almost equal in MOTA (0.5 points apart with nano and 0.8 with small), and their FP and FN are nearly identical (for example FN 4,701 vs 4,692 with small). This is expected: both trackers receive the same detections, and MOTA is dominated by missed people and false detections, not by ID switches. IDF1 gives the opposite picture to ID switches: ByteTrack is higher with both fine-tuned detectors (58.9 vs 49.8 with nano, 62.9 vs 56.8 with small), and on both test videos. Fewer ID switches therefore did not lead to better identity consistency for DeepSORT. The reason was not tested. One possible cause is that DeepSORT needs three matches before it confirms a track (`n_init = 3`), so people who are only visible for a few frames get no ID at all and count against IDF1. Another is that appearance matching sometimes joins the wrong people in crowds. The comparison with the pretrained detectors in Table 9 shows that the IDF1 ranking is not stable: with the pretrained detectors DeepSORT is equal or better (59.1 vs 54.1 with nano, 58.2 vs 57.6 with small). The data therefore support "ByteTrack has higher IDF1 with the fine-tuned detectors", but not "ByteTrack has higher IDF1" in general. Published comparisons also disagree (Section 2.3). Du et al. [Du2023] found the same pattern as this study on the MOT17 test set: fewer ID switches for DeepSORT (1,821 vs 2,310) but a higher IDF1 for ByteTrack (77.2% vs 74.5%). The ByteTrack paper [Zhang2022] instead found fewer ID switches for ByteTrack on MOT17 validation data (159 vs 239). Both used a much larger detector than this study, which supports testing the trackers in the intended setting.
+**Which tracker is better in total?** DeepSORT and ByteTrack are almost equal in MOTA (0.4 points apart with both detectors) and in missed people (FN within 1%). DeepSORT has 6-9% fewer false positives (868 vs 955 with small, 1,158 vs 1,227 with nano); a likely reason is that it confirms a track only after three matched detections (`n_init = 3`), which filters out short false tracks. ByteTrack has the higher IDF1 with both detectors (55.1 vs 53.4 with nano, 62.4 vs 60.5 with small), but the margin is small (1.7-1.9 points) and it is reversed for small inside the mall (MOT17-11: DeepSORT 65.1 vs 63.3). The clear difference is speed: ByteTrack runs 4.7-4.9 times faster (60.7 and 54.3 FPS against 12.5 and 11.5 FPS), and only ByteTrack reaches real time (at least 25 FPS) on the T4 GPU. The speed is for detection and tracking only, without drawing or saving the video.
 
-**How much faster is ByteTrack?** It runs 4.7 to 4.9 times faster: 59.2 and 55.8 FPS (nano, small) compared with 12.7 and 11.3 FPS for DeepSORT. Only ByteTrack reaches real time (at least 25 FPS) on the T4 GPU; DeepSORT is below real time with both detectors. The detector size changes the speed of the whole pipeline very little (59.2 vs 55.8 FPS, and 12.7 vs 11.3 FPS), which agrees with Section 4.2. The speed is for detection and tracking only, without drawing or saving the video.
+**Does full ByteTrack help?** Passing the low-confidence boxes to ByteTrack changes the type of errors more than the total (Table 7). Compared with normal ByteTrack and the same detector:
 
-**Table 9.** Fine-tuned detectors compared with the pretrained COCO detectors (same tracker settings and scoring; `results/tracking_results.csv`)
+- **Fewer missed people:** FN falls by 516 (9.0%) with nano and by 357 (7.3%) with small, on both test videos. Recall rises by 3.5 and 2.5 points, and 3-6 more people are tracked for most of their path (MT 26 to 29 and 32 to 38).
+- **Far fewer broken tracks:** fragmentation falls from 222 to 115 (48%) with nano and from 201 to 124 (38%) with small, again on both videos. This is the clearest effect: partly hidden people whose detection score drops below 0.40 are kept in their track instead of being dropped and found again.
+- **More false positives:** FP rises by 255 (21%) with nano and by 454 (48%) with small, because some low-confidence boxes are background or duplicate boxes.
+- **No consistent effect on identity:** ID switches change from 65 to 58 (nano) and from 67 to 70 (small), and IDF1 is slightly lower (-0.4 and -1.2 points).
+- **No speed cost:** 59.9 vs 60.7 FPS and 54.2 vs 54.3 FPS.
 
-| Detector | Tracker | MOTA | IDF1 | ID switches | FP | FN | Recall | MT |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| Nano, pretrained | DeepSORT | 52.9 | 59.1 | 50 | 952 | 5,949 | 59.7 | 21 |
-| Nano, fine-tuned | DeepSORT | 51.4 | 49.8 | 55 | 1,130 | 5,988 | 59.4 | 21 |
-| Nano, pretrained | ByteTrack | 52.3 | 54.1 | 72 | 1,036 | 5,939 | 59.8 | 23 |
-| Nano, fine-tuned | ByteTrack | 50.9 | 58.9 | 67 | 1,201 | 5,985 | 59.5 | 22 |
-| Small, pretrained | DeepSORT | 54.0 | 58.2 | 48 | 1,349 | 5,391 | 63.5 | 26 |
-| Small, fine-tuned | DeepSORT | **59.1** | 56.8 | 71 | 1,259 | 4,701 | **68.2** | **35** |
-| Small, pretrained | ByteTrack | 53.2 | 57.6 | 69 | 1,461 | 5,378 | 63.6 | 25 |
-| Small, fine-tuned | ByteTrack | 58.3 | **62.9** | 93 | 1,372 | 4,692 | **68.2** | 34 |
+The net effect on MOTA depends on which error dominates: with nano, the missed people saved outnumber the false positives added (MOTA +1.9), while with small it is the other way round (MOTA -0.7). Full ByteTrack is therefore a trade-off, not a general improvement. It suits uses where losing a person is worse than a false alarm, for example counting people who cross a line, where an unbroken track matters.
 
-The pretrained nano + DeepSORT row reproduces the baseline of Table 6 exactly when the two test videos are added together (50 ID switches, 952 FP, 5,949 FN), so both evaluation notebooks give the same scores.
+**Table 9.** Detector weights compared in the tracking pipeline: pretrained COCO, issue 06 fine-tuning and final fine-tuning (same tracker settings and scoring; `results/tracking_results.csv`, `results/tracking_results_final.csv`)
 
-**Does fine-tuning help?** Only for the small model. Fine-tuned small gains 5.1 points MOTA (59.1 vs 54.0 with DeepSORT, 58.3 vs 53.2 with ByteTrack), 4.6-4.7 points Recall, and 9 more people tracked for most of their path (MT 35 vs 26 with DeepSORT). Fine-tuned nano is not better than the pretrained nano: MOTA is 1.4-1.5 points lower, FP is higher (1,130 vs 952 with DeepSORT) and Recall is the same. This agrees with Section 4.1, where both models reached their best validation score in the first epoch and then overfitted. Fine-tuning also gave more ID switches in three of the four comparisons, and IDF1 changed in both directions (for example nano + DeepSORT 49.8 fine-tuned vs 59.1 pretrained, but nano + ByteTrack 58.9 vs 54.1).
+| Detector | Weights | Tracker | MOTA | IDF1 | ID switches | FP | FN | Recall |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Nano | Pretrained | DeepSORT | **52.9** | **59.1** | 50 | 952 | 5,949 | 59.7 |
+| Nano | Issue 06 | DeepSORT | 51.4 | 49.8 | 55 | 1,130 | 5,988 | 59.4 |
+| Nano | Final | DeepSORT | 52.6 | 53.4 | 52 | 1,158 | 5,784 | 60.8 |
+| Nano | Pretrained | ByteTrack | **52.3** | 54.1 | 72 | 1,036 | 5,939 | 59.8 |
+| Nano | Issue 06 | ByteTrack | 50.9 | **58.9** | 67 | 1,201 | 5,985 | 59.5 |
+| Nano | Final | ByteTrack | 52.2 | 55.1 | 65 | 1,227 | 5,758 | 61.0 |
+| Small | Pretrained | DeepSORT | 54.0 | 58.2 | 48 | 1,349 | 5,391 | 63.5 |
+| Small | Issue 06 | DeepSORT | 59.1 | 56.8 | 71 | 1,259 | 4,701 | 68.2 |
+| Small | Final | DeepSORT | **60.2** | **60.5** | 67 | **868** | 4,947 | 66.5 |
+| Small | Pretrained | ByteTrack | 53.2 | 57.6 | 69 | 1,461 | 5,378 | 63.6 |
+| Small | Issue 06 | ByteTrack | 58.3 | **62.9** | 93 | 1,372 | 4,692 | 68.2 |
+| Small | Final | ByteTrack | **59.8** | 62.4 | 67 | **955** | 4,909 | 66.7 |
 
-**Best configuration.** For a live system, **small + ByteTrack** is the best compromise. It has the highest IDF1 of all eight configurations (62.9), a MOTA only 0.8 points below the best (58.3 vs 59.1), and it runs at 55.8 FPS. Small + DeepSORT is the alternative if the fewest ID switches matter more than speed, but it runs at only 11.3 FPS and still has 71 switches.
+The pretrained nano + DeepSORT row reproduces the baseline of Table 6 exactly when the two test videos are added together (50 ID switches, 952 FP, 5,949 FN), so the evaluation notebooks give the same scores.
 
-**How reliable are these differences?** Every configuration was run once, on two test videos with 101 people. The IDF1 of the same tracker changes by 5-10 points when only the detector weights change (see Table 9), so IDF1 differences of a few points between two configurations should not be read as proof. The larger effects are clear and consistent across both videos: the detector size (about 7 points MOTA), the speed difference between the trackers (about 4.8 times) and the lower number of ID switches of DeepSORT.
+**Does fine-tuning help tracking?** Only for the small model, and the improved fine-tuning made this clearer. Final small gains 6.2-6.6 points MOTA over the pretrained detector (60.2 vs 54.0 with DeepSORT, 59.8 vs 53.2 with ByteTrack), mainly through 8-9% fewer missed people and 35-36% fewer false positives. Final nano is only level with the pretrained nano (52.6 vs 52.9 and 52.2 vs 52.3 MOTA), so fine-tuning on four MOT17 scenes does not improve nano tracking, in line with the overfitting seen in Section 4.1. Compared with the issue 06 weights, the final weights raise MOTA by 1.1-1.5 points in all four configurations, but in different ways: final nano misses about 200 fewer people with almost the same false positives, while final small makes about 400 fewer false positives but misses 217-246 more people. The final weights also reduced the ID switches of small + ByteTrack from 93 to 67. IDF1 changed in both directions (for example nano + ByteTrack 58.9 to 55.1, nano + DeepSORT 49.8 to 53.4).
+
+**Best configuration.** For a live system, **small + ByteTrack** remains the best compromise: it has the highest IDF1 of all configurations (62.4), a MOTA only 0.4 points below the best (59.8 vs 60.2), and it runs at 54.3 FPS. Small + DeepSORT has the highest MOTA and the fewest false positives, but runs at only 11.5 FPS. Small + full ByteTrack follows the most people for most of their path (MT 38) with the fewest broken tracks (124), at the cost of 48% more false positives; it is the better choice when missing a person matters more than a false alarm.
+
+**How reliable are these differences?** Every configuration was run once, on two test videos with 101 people. Changing only the detector weights from issue 06 to final changed the ID switch ranking of the trackers and moved IDF1 by up to 4 points (Table 9), so differences of 1-2 points between two configurations should not be read as proof. The effects that are large and hold on both test videos and with both detectors are: the detector size (about 7.6 points MOTA), the speed difference between the trackers (about 4.8 times), and the lower fragmentation and fewer missed people of full ByteTrack.
 
 ## 4.5 Error analysis
 
-The failure images were produced by `notebooks/09_tracking_evaluation.ipynb` for the best fine-tuned detector (small) with both trackers. Green boxes are the ground truth ("GT" and the person number), orange boxes are the tracker output with its ID, and the thick green box marks the person involved in the error. The left image of each pair is the frame before the error. All examples come from the shop entrance video (MOT17-09); no automatic examples were produced for MOT17-11.
+The failure images were produced by the tracking evaluation notebook for the best final detector (small) with all three trackers. Green boxes are the ground truth ("GT" and the person number), orange boxes are the tracker output with its ID, and the thick green box marks the person involved in the error. The left image of each pair is the frame before the error. All examples come from the shop entrance video (MOT17-09).
 
-**ID switches (Figures E1 to E4).** In all four cases the ID changes when two or more people overlap in the image.
+**ID switches (Figures E1 to E3).** In all three cases a person who is hidden behind other people comes back with a new ID.
 
-- **Figure E1** (`results/failure_examples/small_bytetrack_id_switch_frame36.png`, ByteTrack, frame 36) and **Figure E2** (`results/failure_examples/small_deepsort_id_switch_frame43.png`, DeepSORT, frame 43). A woman and a small child stand very close together in front of a shop. In E1 the woman (GT 22) has ID 3 in frame 35 and suddenly receives a new ID (13) in frame 36, while the child keeps ID 5 and the two boxes overlap. In E2 the box around the child stretches over part of the woman, so the child's identity and the woman's identity are mixed up. With a small child next to an adult, the two boxes overlap strongly, so box overlap (IoU) and the image crops used for appearance both contain parts of both people and are unreliable.
-- **Figure E3** (`results/failure_examples/small_deepsort_id_switch_frame130.png`, DeepSORT, frame 130). Two people walk side by side (IDs 2 and 6) and a third person walks between and behind them. In frame 129 this third person (GT 23) is not tracked; one frame later DeepSORT starts a new track with ID 32 on this person, which the metric counts as an ID switch. The person is mostly hidden by the other two, so the detector produces a box only now and then. The track is then lost and restarted. The lost-track memory of 30 frames did not prevent the new ID; a likely reason is that the person was hidden for too long or looked too different when partly visible, but this was not tested.
-- **Figure E4** (`results/failure_examples/small_bytetrack_id_switch_frame135.png`, ByteTrack, frame 135). The same group of people in a different moment. Three hidden people (GT 21, 22 and 23) are squeezed into a small area behind the woman's bag and next to the man. Their ground-truth boxes lie almost on top of each other, and the one tracker box (ID 4) is matched to a different person in frame 135 than in frame 134. Since ByteTrack uses only the overlap of boxes, it cannot tell people apart when their boxes overlap this strongly.
+- **Figure E1** (`results/failure_examples_final/small_bytetrack_id_switch_frame139.png`, ByteTrack, frame 139) and **Figure E2** (`results/failure_examples_final/small_deepsort_id_switch_frame140.png`, DeepSORT, frame 140). A small child (GT 21) walks between an adult with a bag and a man in a blue shirt and is mostly hidden by them. In the frame before, the child has no track. When more of the child becomes visible, both trackers start a new track (ID 26 in both cases), which the metric counts as an ID switch because the child had a different ID earlier. ByteTrack and DeepSORT fail in the same frame range, so neither box overlap nor the appearance model kept this identity.
+- **Figure E3** (`results/failure_examples_final/small_bytetrack_full_id_switch_frame168.png`, full ByteTrack, frame 168). A woman in a pink jacket (GT 22) is almost completely hidden behind the man in the blue shirt and is not tracked in frame 167. In frame 168 she gets a new ID (31). Even with the low-confidence boxes, full ByteTrack did not keep her track while she was hidden.
 
-**Missed people (Figures E5 and E6).** The images originally searched for "small" people, but the clearest misses are people who are **hidden** behind another person, not people who are far away.
+**Missed person (Figure E4).** `results/failure_examples_final/small_bytetrack_missed_small_frame9.png` (ByteTrack, frame 9): a person (GT 16) walks directly behind a woman in a green jacket (GT 19, ID 1), and only a small part of the body is visible. The detector gives one box for the woman only, so the person behind is missed. Full ByteTrack misses this person in the same frame (an identical image), because even a low-confidence box was not produced: a tracker cannot recover a person that the detector never sees.
 
-- **Figure E5** (`results/failure_examples/small_bytetrack_missed_small_frame39.png`, ByteTrack, frame 39). A person (GT 15, thick green box) walks directly behind the man in the blue shirt. Only a small part of the body is visible and the detector gives one box for the man only, so the person behind is missed. The tracker cannot recover a person that the detector never sees.
-- **Figure E6** (`results/failure_examples/small_deepsort_missed_small_frame31.png`, DeepSORT, frame 31). The same hidden person (GT 15) is missed again. In the same frame there is a second error of another kind: a duplicate box (ID 13) on the woman overlaps her correct box (ID 2) and does not match any ground-truth person, so it counts as a false positive.
+An automatic example for DeepSORT in frame 1 was not used: DeepSORT reports no tracks in the first two frames because a track needs three matched detections (`n_init = 3`), so every person counts as missed there. This is a start-up effect, not a detection failure.
 
 **What the examples show.**
 
-1. The main cause of errors is **occlusion by other people**, especially when two or three people walk close together or a small person stands next to an adult. This matches the high number of missed people (FN) in Table 7 and the high share of heavily hidden ground-truth boxes (about 24%, Section 4.7).
-2. **Both trackers fail in this situation**, but in different ways: ByteTrack, which uses only box overlap, hands an ID from one person to another when boxes overlap. DeepSORT loses a hidden person and starts a new track after they reappear. Neither the appearance model nor the 30-frame memory fixed these cases.
-3. A tracker can only follow people that the detector finds. Most missed people are a detector problem, so a better detector (Section 4.4) helps more than a different tracker.
+1. The main cause of errors is **occlusion by other people**: a person hidden behind one or two others is either not detected at all or loses their ID while hidden. This matches the high number of missed people (FN) in Table 7 and the high share of heavily hidden ground-truth boxes (about 24%, Section 4.7).
+2. **All three trackers fail in the same situations.** The appearance model of DeepSORT, the 30-frame memory and the low-confidence boxes of full ByteTrack did not keep the identity of a person who was fully hidden for several frames. Full ByteTrack helps while a person is partly visible (fewer broken tracks, Section 4.4), but not once the detector produces no box at all.
+3. A tracker can only follow people that the detector finds. Most missed people are a detector problem, which is why the better detector improved tracking more than any change of tracker (Section 4.4).
 4. These examples are chosen to show typical failures, not to measure how often they happen. They all come from one video, so they should not be taken as the complete list of failure types.
 
 ## 4.6 Gradio application test
@@ -176,11 +190,13 @@ All eight runs finished without errors and showed the annotated video, the count
 
 ## 4.7 Discussion and limitations
 
-**Trade-offs found so far.**
+**Trade-offs.**
 
 - *Detector size:* the larger detector gives clearly better accuracy for a small speed cost on a GPU (Section 4.2).
-- *Fine-tuning:* fine-tuning on four MOT17 scenes did not improve the validation score after the first epoch (Section 4.1); a more careful fine-tuning set-up is needed to benefit from it. In tracking, fine-tuning improved MOTA by 5 points for the small model but not for the nano model (Section 4.4).
-- *Tracker speed:* the appearance model of DeepSORT reduces speed from about 86 FPS (detector alone) to 11-13 FPS (Sections 4.3 and 4.4). It pays off only partly: DeepSORT has 18-24% fewer ID switches than ByteTrack with the fine-tuned detectors, but the same MOTA, a lower IDF1 with those detectors, and 4.7-4.9 times lower speed. ByteTrack (56-59 FPS) is the only tracker that reaches real time, so it is the better choice for a live system (Section 4.4).
+- *Fine-tuning:* a 10 times lower learning rate improved both detectors slightly (Section 4.1) and raised tracking MOTA by 1.1-1.5 points (Section 4.4), but did not remove the overfitting. In tracking, fine-tuning helps the small model (+6.2-6.6 MOTA over the pretrained detector) but not the nano model (level with the pretrained detector).
+- *Tracker speed:* the appearance model of DeepSORT reduces speed from about 72-86 FPS (detector alone) to 11-13 FPS (Sections 4.3 and 4.4). With the final weights it gives no consistent benefit in return: the same MOTA, fewer false positives, a slightly lower IDF1 and no consistent reduction in ID switches. ByteTrack (54-61 FPS) is the only tracker that reaches real time, so it is the better choice for a live system (Section 4.4).
+- *Missed people vs false alarms:* full ByteTrack keeps partly hidden people in their tracks (7-9% fewer missed people, 38-48% fewer broken tracks) at the cost of 21-48% more false positives, with no speed cost (Section 4.4).
+- *Stability of conclusions:* the ID switch ranking of DeepSORT and ByteTrack reversed when only the detector weights changed (issue 06 vs final, Table 9). Conclusions about small differences between trackers should therefore be tested with more than one set of weights and more test videos.
 
 **Limitations.**
 
@@ -189,7 +205,7 @@ All eight runs finished without errors and showed the annotated video, the count
 3. **Hidden people.** About 24% of ground-truth boxes are people who are mostly hidden. They were kept, which lowers Recall and MOTA for every configuration.
 4. **Evaluation rules.** Distractor classes were not ignored as in the official MOTChallenge evaluation, so scores may be slightly lower than benchmark numbers.
 5. **Hardware.** Speed was measured only on an NVIDIA T4 GPU in Google Colab, where timing varies between runs; results on CPUs or edge devices may differ, especially for the nano vs small comparison.
-6. **Tracker settings.** Both trackers used detections with confidence ≥ 0.40, so ByteTrack's matching of low-confidence detections was not used.
+6. **Tracker settings.** The main comparison gave both trackers only detections with confidence of at least 0.40. ByteTrack's matching of low-confidence detections was tested separately (full ByteTrack, Section 4.4), but the trackers' other settings were not tuned, and DeepSORT used the default appearance model without retraining on people from shopping scenes.
 7. **Person count.** The unique ID count of the app overestimates the real number of people (38-76 IDs for 26 people on MOT17-09, Section 4.6), because broken tracks get new IDs. It cannot be used as a visitor count without correction.
 
-**Future work.** Lower learning rate or a frozen backbone for fine-tuning; more varied training scenes (e.g. MOT20 or self-recorded mall footage with labels); speed tests on CPU and edge devices; ByteTrack with its full low-confidence matching; and calibration of person counts against manually counted mall footage.
+**Future work.** More varied training scenes (e.g. MOT20 or self-recorded mall footage with labels), since a gentler fine-tuning alone did not stop the overfitting; an appearance model retrained on people for DeepSORT; tuning of the tracker settings on the validation video; speed tests on CPU and edge devices; and calibration of person counts against manually counted mall footage.
