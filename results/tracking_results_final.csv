@@ -1,0 +1,7 @@
+config,detector,tracker,MOTA,IDF1,ID_switches,FP,FN,Precision,Recall,MT,ML,Frag,FPS
+nano_deepsort,nano,deepsort,52.6,53.4,52,1158,5784,88.6,60.8,25,40,197,12.5
+nano_bytetrack,nano,bytetrack,52.2,55.1,65,1227,5758,88.0,61.0,26,40,222,60.7
+nano_bytetrack_full,nano,bytetrack_full,54.1,54.7,58,1482,5242,86.5,64.5,29,37,115,59.9
+small_deepsort,small,deepsort,60.2,60.5,67,868,4947,91.9,66.5,30,38,198,11.5
+small_bytetrack,small,bytetrack,59.8,62.4,67,955,4909,91.2,66.7,32,34,201,54.3
+small_bytetrack_full,small,bytetrack_full,59.1,61.2,70,1409,4552,87.9,69.2,38,32,124,54.2
