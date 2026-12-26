@@ -3,7 +3,7 @@
 - **GitHub issue:** #17
 - **Suggested owner:** Aizat
 - **Depends on:** 06, 08
-- **Status:** Not started
+- **Status:** In progress (notebook written; training not run yet)
 
 ## Description
 
@@ -11,7 +11,7 @@ In issue 06 both models reached their best validation score in the **first epoch
 
 ## Tasks
 
-- [ ] Add a settings switch to `notebooks/06_train_yolo.ipynb` (or create `notebooks/17_improved_finetuning.ipynb`) so the original run is not overwritten
+- [x] Add a settings switch to `notebooks/06_train_yolo.ipynb` (or create `notebooks/17_improved_finetuning.ipynb`) so the original run is not overwritten
 - [ ] Train both models with two new set-ups, everything else identical to issue 06 (same data, image size 640, batch 16, seed 42, SGD):
   - **A:** initial learning rate 0.001 (10x lower), maximum 50 epochs, patience 15
   - **B:** as A, plus a frozen backbone (`freeze=10`, the first 10 layers are not trained)
@@ -36,4 +36,5 @@ In issue 06 both models reached their best validation score in the **first epoch
 
 ## Completion notes
 
-_To be filled in when the issue is done._
+- Created `notebooks/17_improved_finetuning.ipynb` (26 Dec 2026). It trains the four new runs (skips finished runs and resumes unfinished ones), rebuilds `results/training_settings.csv` with all six runs (new columns `setup` and `freeze_layers`), writes `results/finetuning_comparison.csv`, chooses and copies the final weights by validation mAP@0.5:0.95, saves the new training curves, and tests the final weights on the test split with the same settings as issue 08.
+- Not run yet.
