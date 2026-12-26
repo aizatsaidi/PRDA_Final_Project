@@ -22,12 +22,18 @@ To start an issue, tell your AI: **"Do issue 05"** (replace with your step numbe
 | 14 | #14 | [Report] Results, discussion and conclusion | All | 08, 09 | [14-results-discussion-conclusion.md](14-results-discussion-conclusion.md) |
 | 15 | #15 | [Report] Final formatting and references | Aizat | 04, 13, 14 | [15-final-formatting-references.md](15-final-formatting-references.md) |
 | 16 | #16 | [Presentation] Slides and live demo rehearsal | All | 12, 14 | [16-presentation-demo.md](16-presentation-demo.md) |
+| 17 | #17 | [Model] Improved fine-tuning (fix early overfitting) | Aizat | 06, 08 | [17-improved-finetuning.md](17-improved-finetuning.md) |
+| 18 | #18 | [Evaluation] Full ByteTrack and final tracking run | Ali | 09, 17 | [18-full-bytetrack-final-tracking.md](18-full-bytetrack-final-tracking.md) |
+| 19 | #19 | [Evaluation] Visitor counting test **(code can start now)** | Izzuan | 12, 18 | [19-visitor-counting.md](19-visitor-counting.md) |
+| 20 | #20 | [Evaluation] HOTA metric and repeated speed runs **(code can start now)** | Syabil | 18 | [20-hota-repeated-speed.md](20-hota-repeated-speed.md) |
+| 21 | #21 | [Report] Add the new experiments to the report | Aizat | 17-20 | [21-report-update-new-experiments.md](21-report-update-new-experiments.md) |
 
 ## Can Start Without Waiting
 
 - **04** Literature review - anytime
 - **10** Get demo clip (stock video or own recording) - anytime
 - **07** Tracking pipeline - together with 06 (after 05)
+- **18, 19, 20** - write and test the code now on the old weights and tracking outputs; do the final run once issue 17 has made `yolo_nano_final.pt` and `yolo_small_final.pt` (and, for 19 and 20, once 18 has made the final tracking outputs)
 
 ## Workflow for Each Member
 
