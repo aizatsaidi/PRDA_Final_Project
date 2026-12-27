@@ -28,6 +28,7 @@ To start an issue, tell your AI: **"Do issue 05"** (replace with your step numbe
 | 20 | #20 | [Evaluation] HOTA metric and repeated speed runs **(code can start now)** | Syabil | 18 | [20-hota-repeated-speed.md](20-hota-repeated-speed.md) |
 | 21 | #21 | [Report] Add the new experiments to the report | Aizat | 17-20 | [21-report-update-new-experiments.md](21-report-update-new-experiments.md) |
 | 22 | #22 | [Gradio] Visitor counting in the app | Aizat | 12, 17-19 | [22-app-counting-upgrade.md](22-app-counting-upgrade.md) |
+| 23 | #23 | [Evaluation] Confidence threshold check and CPU speed | Aizat | 17, 18 | [23-threshold-cpu-speed.md](23-threshold-cpu-speed.md) |
 
 ## Can Start Without Waiting
 

@@ -295,7 +295,7 @@ with gr.Blocks(title="Pedestrian Monitoring in Shopping Complexes") as demo:
             video_out = gr.Video(label="Tracked video (yellow line = counting line)")
             counts_out = gr.Markdown()
             chart_out = gr.Plot(label="People in view over time")
-            summary_out = gr.Dataframe(label="Summary")
+            summary_out = gr.Dataframe(label="Summary", headers=["Item", "Value"])
 
     run_btn.click(track_video,
                   inputs=[video_in, detector_in, tracker_in, conf_in, direction_in, position_in],

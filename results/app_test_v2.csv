@@ -1,0 +1,10 @@
+input,detector,tracker,line_direction,line_position,crossed,crossed_in,crossed_out,tracked_15plus,raw_ids,peak_in_view,avg_in_view,avg_fps
+demo_mall.mp4,small,bytetrack,horizontal,0.50,3,1,2,256,382,48,30.1,28.3
+demo_mall.mp4,small,full_bytetrack,horizontal,0.50,3,1,2,275,327,55,38.2,38.0
+demo_mall.mp4,small,deepsort,horizontal,0.50,3,1,2,191,260,47,29.8,3.9
+demo_mall.mp4,nano,bytetrack,horizontal,0.50,0,0,0,205,319,34,19.2,40.4
+demo_mall.mp4,nano,full_bytetrack,horizontal,0.50,0,0,0,240,294,41,25.6,37.9
+demo_mall.mp4,nano,deepsort,horizontal,0.50,0,0,0,157,216,33,19.0,6.4
+mot17_09_test.mp4,small,bytetrack,vertical,0.75,17,13,4,32,55,12,8.0,49.2
+mot17_09_test.mp4,small,full_bytetrack,vertical,0.75,17,13,4,38,56,13,8.5,48.2
+mot17_09_test.mp4,small,deepsort,vertical,0.75,17,12,5,29,44,12,7.9,12.7

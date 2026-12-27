@@ -38,3 +38,30 @@ Inputs:
 - On both inputs the ByteTrack runs gave more IDs than the DeepSORT runs, and YOLO small gave more IDs than YOLO nano.
 - FPS changes a little between runs of the same configuration (nano + DeepSORT on the demo clip gave 7.5 and 7.9), so small differences should not be over-interpreted.
 - Annotated videos are re-encoded to H.264 and play in the browser.
+
+## 4. Upgraded app (issue 22)
+
+Tested on 27 Dec 2026 in Google Colab (T4 GPU) with the upgraded `app.py`. Confidence threshold 0.40 for every run. Weights: `yolo_nano_final.pt` and `yolo_small_final.pt` (issue 17). The raw results are in `results/app_test_v2.csv`.
+
+| Input | Detector | Tracker | Counting line | Crossed (in / out) | Tracked 15+ frames | Raw IDs | Peak / avg in view | Avg FPS |
+|---|---|---|---|---|---|---|---|---|
+| demo_mall.mp4 | small | ByteTrack | horizontal, 50% | 3 (1 / 2) | 256 | 382 | 48 / 30.1 | 28.3 |
+| demo_mall.mp4 | small | Full ByteTrack | horizontal, 50% | 3 (1 / 2) | 275 | 327 | 55 / 38.2 | 38.0 |
+| demo_mall.mp4 | small | DeepSORT | horizontal, 50% | 3 (1 / 2) | 191 | 260 | 47 / 29.8 | 3.9 |
+| demo_mall.mp4 | nano | ByteTrack | horizontal, 50% | 0 | 205 | 319 | 34 / 19.2 | 40.4 |
+| demo_mall.mp4 | nano | Full ByteTrack | horizontal, 50% | 0 | 240 | 294 | 41 / 25.6 | 37.9 |
+| demo_mall.mp4 | nano | DeepSORT | horizontal, 50% | 0 | 157 | 216 | 33 / 19.0 | 6.4 |
+| mot17_09_test.mp4 | small | ByteTrack | vertical, 75% | 17 (13 / 4) | 32 | 55 | 12 / 8.0 | 49.2 |
+| mot17_09_test.mp4 | small | Full ByteTrack | vertical, 75% | 17 (13 / 4) | 38 | 56 | 13 / 8.5 | 48.2 |
+| mot17_09_test.mp4 | small | DeepSORT | vertical, 75% | 17 (12 / 5) | 29 | 44 | 12 / 7.9 | 12.7 |
+| demo_mall.mp4 (screenshot run) | small | ByteTrack | horizontal, 80% | 44 (25 / 19) | 256 | 382 | 48 / - | 32.5 |
+
+Observations:
+
+- All runs finished without errors. The app showed the tracked video with the counting line and running In / Out counter, the counts, the crowd chart and the summary table each time.
+- On MOT17-09 the small + ByteTrack line count (17, 13 in / 4 out) is the same as in the counting test of issue 19, so the app and the counting code agree. The true number of crossings is 20.
+- The line position matters a lot. On the demo clip a horizontal line at 50% height sits on the balcony edge where almost nobody crosses (3 crossings), while a line at 80% height across the lower walkway gives 44 crossings. Users should place the line across a walkway, as the app description says.
+- The nano detector found no crossings at the 50% line and fewer people in view than small (peak 34 against 48), which agrees with its lower recall in Section 4.2.
+- Full ByteTrack gave fewer raw IDs (327 against 382 with small) and a higher number of people in view, because it keeps partly hidden people. It was also faster here than ByteTrack in this session; FPS varies between Colab sessions, so this should not be read as a fixed difference.
+- DeepSORT is still much slower (3.9 to 12.7 FPS) than the ByteTrack options (28 to 49 FPS).
+- The screenshot of the screenshot run is saved as `report/figures/gradio_app.png`.
