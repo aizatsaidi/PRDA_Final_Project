@@ -27,6 +27,7 @@ To start an issue, tell your AI: **"Do issue 05"** (replace with your step numbe
 | 19 | #19 | [Evaluation] Visitor counting test **(code can start now)** | Izzuan | 12, 18 | [19-visitor-counting.md](19-visitor-counting.md) |
 | 20 | #20 | [Evaluation] HOTA metric and repeated speed runs **(code can start now)** | Syabil | 18 | [20-hota-repeated-speed.md](20-hota-repeated-speed.md) |
 | 21 | #21 | [Report] Add the new experiments to the report | Aizat | 17-20 | [21-report-update-new-experiments.md](21-report-update-new-experiments.md) |
+| 22 | #22 | [Gradio] Visitor counting in the app | Aizat | 12, 17-19 | [22-app-counting-upgrade.md](22-app-counting-upgrade.md) |
 
 ## Can Start Without Waiting
 

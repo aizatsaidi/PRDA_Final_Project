@@ -1,13 +1,17 @@
 """
-Gradio app for pedestrian detection and tracking (issues 11 and 12).
+Gradio app for pedestrian detection, tracking and counting (issues 11, 12 and 22).
 
-The user uploads a video, chooses a detector (YOLO nano / small), a tracker
-(DeepSORT / ByteTrack) and a confidence threshold. The app runs the shared
-pipeline in src/tracking.py and shows:
-- the annotated video (boxes and IDs)
-- the unique pedestrian count
-- the average FPS (detection + tracking only)
-- a small summary table
+The user uploads a video, chooses a detector (YOLO11 nano / small), a tracker
+(DeepSORT / ByteTrack / full ByteTrack), a confidence threshold and a counting line.
+The app runs the shared pipeline in src/tracking.py and shows:
+- the annotated video (boxes, IDs, the counting line and running in/out counts)
+- three visitor counts: line crossings (in, out, total), tracked people
+  (IDs seen for at least 15 frames) and raw track IDs
+- a chart of the number of people in view over time
+- the average FPS (detection + tracking only) and a summary table
+
+The line-crossing count was the most reliable counting method in our tests
+(report Section 4.6); the raw ID count over-counts when tracks break.
 
 Run it with:  python app.py
 """
@@ -19,9 +23,12 @@ import tempfile
 
 import cv2
 import gradio as gr
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import pandas as pd
 
-from src import tracking
+from src import counting, tracking
 
 # ---------------------------------------------------------------------------
 # Settings (change them here only)
@@ -30,32 +37,48 @@ from src import tracking
 DRIVE_ROOT = "/content/drive/MyDrive/PRDA_Final_Project"
 
 # Weights folder: the Drive folder in Colab, otherwise a folder called "weights"
-# next to this file (copy yolo_nano_best.pt and yolo_small_best.pt into it).
+# next to this file. The final weights of issue 17 are used; the issue 06 weights
+# are used only if the final ones are missing.
 IN_COLAB = os.path.isdir(DRIVE_ROOT)
 WEIGHTS_DIR = os.path.join(DRIVE_ROOT, "weights") if IN_COLAB else "weights"
 
 DETECTORS = {
-    "YOLO nano": "yolo_nano_best.pt",
-    "YOLO small": "yolo_small_best.pt",
+    "YOLO11 small (recommended)": ("yolo_small_final.pt", "yolo_small_best.pt"),
+    "YOLO11 nano": ("yolo_nano_final.pt", "yolo_nano_best.pt"),
 }
+# label -> (tracker name for src/tracking.py, use full ByteTrack)
 TRACKERS = {
-    "DeepSORT": "deepsort",
-    "ByteTrack": "bytetrack",
+    "ByteTrack (recommended, real time)": ("bytetrack", False),
+    "Full ByteTrack (keeps partly hidden people)": ("bytetrack", True),
+    "DeepSORT (appearance model, slow)": ("deepsort", False),
+}
+LINE_DIRECTIONS = {
+    "Horizontal (people walk up or down)": "h",
+    "Vertical (people walk left or right)": "v",
 }
 
-# Video types the app accepts
+# Example video for the demo (shown only if the file exists)
+EXAMPLE_VIDEO = os.path.join(DRIVE_ROOT, "videos", "demo_mall.mp4") if IN_COLAB \
+    else os.path.join("videos", "demo_mall.mp4")
+
 ALLOWED_EXTENSIONS = (".mp4", ".avi", ".mov", ".mkv", ".webm")
+MIN_TRACK_FRAMES = counting.MIN_TRACK_FRAMES      # 15 frames, about 0.5 s
+
+LINE_COLOR = (0, 215, 255)                          # yellow (BGR)
+IN_COLOR = (80, 220, 80)                            # green
+OUT_COLOR = (80, 80, 255)                           # red
 
 
 # ---------------------------------------------------------------------------
 # Helper functions
 # ---------------------------------------------------------------------------
-def count_frames(video_path):
-    """Number of frames in the video (used for the progress bar)."""
+def video_info(video_path):
+    """(frame count, fps, width, height) of a video."""
     cap = cv2.VideoCapture(video_path)
-    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) if cap.isOpened() else 0
+    info = (int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), cap.get(cv2.CAP_PROP_FPS) or 30.0,
+            int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)))
     cap.release()
-    return total
+    return info
 
 
 def check_video(video_path):
@@ -72,93 +95,211 @@ def check_video(video_path):
                        "Please try another video.")
 
 
+def find_weights(detector):
+    """Path of the final weights, or of the issue 06 weights if the final ones are missing."""
+    for name in DETECTORS[detector]:
+        path = os.path.join(WEIGHTS_DIR, name)
+        if os.path.exists(path):
+            return path
+    raise gr.Error(f"Weights file not found: {os.path.join(WEIGHTS_DIR, DETECTORS[detector][0])}. "
+                   "Copy the .pt file into the weights folder (see README).")
+
+
+def line_endpoints(direction, position, width, height):
+    """Two end points of the counting line in pixels."""
+    if direction == "h":
+        y = int(round(position))
+        return (0, y), (width - 1, y)
+    x = int(round(position))
+    return (x, 0), (x, height - 1)
+
+
+def draw_counting_overlay(src_path, dst_path, events, direction, position):
+    """Copy the annotated video and add the counting line and running in/out counts."""
+    cap = cv2.VideoCapture(src_path)
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    writer = cv2.VideoWriter(dst_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
+    p1, p2 = line_endpoints(direction, position, width, height)
+    scale = max(width, 640) / 1280                 # text size follows the video size
+    n_in = n_out = 0
+    k = 0
+    frame_no = 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        frame_no += 1                              # tracks are numbered from frame 1
+        while k < len(events) and events[k][0] <= frame_no:
+            if events[k][2] == "in":
+                n_in += 1
+            else:
+                n_out += 1
+            k += 1
+        cv2.line(frame, p1, p2, LINE_COLOR, max(2, int(3 * scale)))
+        box_w, box_h = int(330 * scale), int(110 * scale)
+        x0, y0 = width - box_w - int(15 * scale), int(15 * scale)
+        cv2.rectangle(frame, (x0, y0), (x0 + box_w, y0 + box_h), (0, 0, 0), -1)
+        cv2.putText(frame, f"In: {n_in}", (x0 + int(15 * scale), y0 + int(45 * scale)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.1 * scale, IN_COLOR, max(1, int(2 * scale)))
+        cv2.putText(frame, f"Out: {n_out}", (x0 + int(175 * scale), y0 + int(45 * scale)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.1 * scale, OUT_COLOR, max(1, int(2 * scale)))
+        cv2.putText(frame, f"Crossed: {n_in + n_out}", (x0 + int(15 * scale), y0 + int(92 * scale)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.1 * scale, (255, 255, 255), max(1, int(2 * scale)))
+        writer.write(frame)
+    cap.release()
+    writer.release()
+    return dst_path
+
+
 def to_browser_video(path):
-    """The pipeline saves mp4v video, which some browsers cannot play.
+    """OpenCV saves mp4v video, which some browsers cannot play.
     Re-encode it to H.264 when ffmpeg is available (it is in Colab)."""
     if shutil.which("ffmpeg") is None:
         return path
     out_path = path.replace(".mp4", "_h264.mp4")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", path,
-           "-vcodec", "libx264", "-pix_fmt", "yuv420p", out_path]
+           "-vcodec", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", out_path]
     result = subprocess.run(cmd)
     if result.returncode == 0 and os.path.exists(out_path):
         return out_path
     return path
 
 
+def crowd_chart(tracks, n_frames, fps):
+    """Line chart of the number of tracked people in view in each frame."""
+    per_frame = tracks.groupby("frame")["id"].nunique() if len(tracks) else pd.Series(dtype=int)
+    per_frame = per_frame.reindex(range(1, max(n_frames, 1) + 1), fill_value=0)
+    seconds = (per_frame.index - 1) / fps
+    fig, ax = plt.subplots(figsize=(7, 2.8), dpi=110)
+    ax.plot(seconds, per_frame.values, color="#257de0", lw=1.6)
+    ax.fill_between(seconds, per_frame.values, color="#257de0", alpha=0.12)
+    ax.set_xlabel("Time (s)")
+    ax.set_ylabel("People in view")
+    ax.set_title("Crowd level over time")
+    ax.set_ylim(bottom=0)
+    ax.grid(axis="y", color="#e6e6e6", lw=0.6)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    fig.tight_layout()
+    peak = int(per_frame.max()) if len(per_frame) else 0
+    average = float(per_frame.mean()) if len(per_frame) else 0.0
+    return fig, peak, average
+
+
 # ---------------------------------------------------------------------------
 # Main function used by Gradio
 # ---------------------------------------------------------------------------
-def track_video(video_path, detector, tracker, conf, progress=gr.Progress()):
+def track_video(video_path, detector, tracker, conf, line_direction, line_position,
+                progress=gr.Progress()):
     if video_path is None:
         raise gr.Error("Please upload a video first.")
-
     check_video(video_path)
+    weights = find_weights(detector)
 
-    weights = os.path.join(WEIGHTS_DIR, DETECTORS[detector])
-    if not os.path.exists(weights):
-        raise gr.Error(f"Weights file not found: {weights}. "
-                       "Copy the .pt file into the weights folder (see README).")
+    total_frames, _, width, height = video_info(video_path)
+    tracker_name, full = TRACKERS[tracker]
+    direction = LINE_DIRECTIONS[line_direction]
+    position = line_position * (height if direction == "h" else width)
 
-    total_frames = count_frames(video_path)
     work_dir = tempfile.mkdtemp(prefix="tracking_")
-    out_video = os.path.join(work_dir, "tracked.mp4")
+    tracked_video = os.path.join(work_dir, "tracked.mp4")
 
     def show_progress(frames_done):
         if total_frames > 0:
-            progress(min(frames_done / total_frames, 1.0),
+            progress(min(frames_done / total_frames, 1.0) * 0.9,
                      desc=f"Tracking frame {frames_done} of {total_frames}")
 
     try:
         result = tracking.run_tracking(
-            source=video_path,
-            weights=weights,
-            tracker=TRACKERS[tracker],
-            out_dir=work_dir,
-            video_path=out_video,
-            conf=conf,
-            progress=show_progress,
+            source=video_path, weights=weights, tracker=tracker_name, out_dir=work_dir,
+            video_path=tracked_video, conf=conf, progress=show_progress, bytetrack_full=full,
         )
     except (FileNotFoundError, ValueError) as error:
         raise gr.Error(str(error))
     except Exception as error:
         raise gr.Error(f"Something went wrong while tracking: {error}")
 
-    shown_video = to_browser_video(result["video_path"])
+    # Counting (same functions as the counting test of issue 19)
+    progress(0.92, desc="Counting people")
+    tracks = counting.tracks_to_frame(result["tracks"])
+    events = counting.crossing_events(tracks, direction, position)
+    n_in = sum(1 for e in events if e[2] == "in")
+    n_out = len(events) - n_in
+    filtered = counting.filtered_count(tracks, MIN_TRACK_FRAMES)
+    raw = counting.raw_count(tracks)
+
+    # Video with the counting line, then a browser-friendly copy
+    progress(0.95, desc="Preparing the video")
+    shown_video = tracked_video
+    if result["video_path"]:
+        shown_video = draw_counting_overlay(result["video_path"],
+                                            os.path.join(work_dir, "tracked_line.mp4"),
+                                            events, direction, position)
+        shown_video = to_browser_video(shown_video)
+
+    fps_video = video_info(video_path)[1]
+    chart, peak, average = crowd_chart(tracks, result["n_frames"], fps_video)
+
+    counts_md = (
+        f"### People crossing the line: **{n_in + n_out}**  (in {n_in}, out {n_out})\n"
+        f"Tracked people (seen for at least {MIN_TRACK_FRAMES} frames): **{filtered}**  ·  "
+        f"Raw track IDs: {raw}  ·  Peak in view: {peak}  ·  "
+        f"Average speed: {result['avg_fps']:.1f} FPS\n\n"
+        "The line-crossing count is the most reliable visitor count in our tests. "
+        "The raw ID count is usually too high, because a person who is hidden for a moment "
+        "can come back with a new ID."
+    )
 
     summary = pd.DataFrame({
-        "Item": ["Detector", "Tracker", "Confidence threshold",
-                 "Frames processed", "Unique pedestrians", "Average FPS"],
+        "Item": ["Detector", "Tracker", "Confidence threshold", "Counting line",
+                 "Frames processed", "Crossed the line (in / out)", "Tracked people (15+ frames)",
+                 "Raw track IDs", "Peak / average people in view", "Average FPS"],
         "Value": [detector, tracker, f"{conf:.2f}",
-                  str(result["n_frames"]), str(result["unique_count"]),
-                  f"{result['avg_fps']:.1f}"],
+                  f"{'horizontal' if direction == 'h' else 'vertical'}, at {line_position:.0%}",
+                  str(result["n_frames"]), f"{n_in + n_out} ({n_in} / {n_out})", str(filtered),
+                  str(raw), f"{peak} / {average:.1f}", f"{result['avg_fps']:.1f}"],
     })
-
-    return shown_video, result["unique_count"], round(result["avg_fps"], 1), summary
+    progress(1.0)
+    return shown_video, counts_md, chart, summary
 
 
 # ---------------------------------------------------------------------------
 # Interface
 # ---------------------------------------------------------------------------
-demo = gr.Interface(
-    fn=track_video,
-    inputs=[
-        gr.Video(label="Input Video"),
-        gr.Dropdown(list(DETECTORS), value="YOLO nano", label="Detector"),
-        gr.Dropdown(list(TRACKERS), value="DeepSORT", label="Tracker"),
-        gr.Slider(0.1, 0.9, value=tracking.CONF_THRESHOLD, step=0.05,
-                  label="Confidence threshold",
-                  info="0.40 is the value used in all our experiments"),
-    ],
-    outputs=[
-        gr.Video(label="Tracked Video"),
-        gr.Number(label="Unique Pedestrians"),
-        gr.Number(label="Average FPS"),
-        gr.Dataframe(label="Summary"),
-    ],
-    title="Pedestrian Monitoring with YOLO and DeepSORT",
-    description="Upload a video, choose a detector and a tracker, then click Submit.",
-)
+with gr.Blocks(title="Pedestrian Monitoring in Shopping Complexes") as demo:
+    gr.Markdown(
+        "# Pedestrian Monitoring in Shopping Complexes\n"
+        "Detect, track and count people in a video with YOLO11 and DeepSORT or ByteTrack. "
+        "Upload a video, choose the settings and place the counting line across the walkway, "
+        "then click **Run**."
+    )
+    with gr.Row():
+        with gr.Column(scale=1):
+            video_in = gr.Video(label="Input video")
+            detector_in = gr.Dropdown(list(DETECTORS), value=list(DETECTORS)[0], label="Detector")
+            tracker_in = gr.Dropdown(list(TRACKERS), value=list(TRACKERS)[0], label="Tracker")
+            conf_in = gr.Slider(0.1, 0.9, value=tracking.CONF_THRESHOLD, step=0.05,
+                                label="Confidence threshold",
+                                info="0.40 is the value used in all our experiments")
+            with gr.Group():
+                direction_in = gr.Radio(list(LINE_DIRECTIONS), value=list(LINE_DIRECTIONS)[0],
+                                        label="Counting line")
+                position_in = gr.Slider(0.05, 0.95, value=0.5, step=0.05, label="Line position",
+                                        info="Share of the image height (horizontal) or width (vertical)")
+            run_btn = gr.Button("Run", variant="primary")
+            if os.path.exists(EXAMPLE_VIDEO):
+                gr.Examples(examples=[[EXAMPLE_VIDEO]], inputs=[video_in], label="Example video")
+        with gr.Column(scale=2):
+            video_out = gr.Video(label="Tracked video (yellow line = counting line)")
+            counts_out = gr.Markdown()
+            chart_out = gr.Plot(label="People in view over time")
+            summary_out = gr.Dataframe(label="Summary")
+
+    run_btn.click(track_video,
+                  inputs=[video_in, detector_in, tracker_in, conf_in, direction_in, position_in],
+                  outputs=[video_out, counts_out, chart_out, summary_out])
 
 if __name__ == "__main__":
     # In Colab a public link is needed to open the app from your own browser.

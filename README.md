@@ -68,7 +68,7 @@ Training and evaluation are run in Google Colab (GPU). The dataset and trained w
 
 ## Running the App
 
-The app needs the fine-tuned weights `yolo_nano_best.pt` and `yolo_small_best.pt` (shared Drive folder, `weights/`).
+The app needs the final weights `yolo_small_final.pt` and `yolo_nano_final.pt` (shared Drive folder, `weights/`, made in issue 17). If they are missing, it falls back to `yolo_small_best.pt` and `yolo_nano_best.pt`.
 
 **In Colab (recommended, GPU):** run the setup block from `notebooks/01_setup_colab.ipynb`, then run this in a new cell and open the public link:
 
@@ -77,14 +77,14 @@ import app
 app.demo.launch(share=True, debug=True)
 ```
 
-**Locally:** put the two `.pt` files in a folder called `weights/` next to `app.py`, then run:
+**Locally:** put the `.pt` files in a folder called `weights/` next to `app.py`, then run:
 
 ```bash
 pip install -r requirements.txt
 python app.py
 ```
 
-Then open the local URL shown in the terminal. Upload a video, choose a detector, a tracker and a confidence threshold, then click Submit.
+Then open the local URL shown in the terminal. Upload a video (or click the example video in Colab), choose a detector, a tracker and a confidence threshold, place the counting line across the walkway, then click **Run**. The app shows the tracked video with the counting line, the number of people crossing the line (in, out, total), the number of tracked people, a chart of people in view over time and a summary table.
 
 ## Workflow
 

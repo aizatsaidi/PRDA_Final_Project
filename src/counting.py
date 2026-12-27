@@ -137,3 +137,35 @@ def count_all(tracks, line, min_frames=MIN_TRACK_FRAMES):
             "line_in": crossing["in"],
             "line_out": crossing["out"],
             "line_total": crossing["total"]}
+
+def crossing_events(tracks, orientation, position):
+    """Like line_crossing(), but returns every counted crossing with its frame.
+
+    Returns a list of (frame, id, direction) with direction "in" or "out", using the
+    same rules as line_crossing() (bottom-centre point, each ID at most once per
+    direction). Used by the Gradio app to show running counts on the video."""
+    if len(tracks) == 0:
+        return []
+    px = tracks["x"] + tracks["w"] / 2
+    py = tracks["y"] + tracks["h"]
+    value = py if orientation == "h" else px
+    side = (value > position).astype(int) - (value < position).astype(int)
+    table = pd.DataFrame({"id": tracks["id"], "frame": tracks["frame"], "side": side})
+    table = table.sort_values(["id", "frame"])
+
+    events, seen = [], set()
+    for track_id, group in table.groupby("id"):
+        last_side = 0
+        for frame, s in zip(group["frame"], group["side"]):
+            if s == 0:
+                continue
+            direction = None
+            if last_side == -1 and s == 1:
+                direction = "in"
+            elif last_side == 1 and s == -1:
+                direction = "out"
+            if direction and (track_id, direction) not in seen:
+                seen.add((track_id, direction))
+                events.append((int(frame), int(track_id), direction))
+            last_side = s
+    return sorted(events)
