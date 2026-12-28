@@ -118,8 +118,10 @@ Both trackers were run on the output of the same detector with the same settings
 | E1: detector size (detection) | nano vs small | training settings, image size, test data | test split | 08 |
 | E2: tracker (tracking) | DeepSORT vs ByteTrack vs full ByteTrack, for each detector | detector weights, confidence 0.40 for starting tracks, image size, lost-track memory | test split | 09, 18, 20 |
 | E3: counting method | raw vs filtered vs line-crossing count, for each E2 configuration | tracker outputs of E2; line per video chosen from the ground truth | test split | 19 |
+| E4: confidence threshold | 0.25 vs 0.40 vs 0.55, with DeepSORT and ByteTrack | final small detector, all other tracker settings | validation video (MOT17-10) | 23 |
+| E5: CPU speed | nano vs small, detector alone and detector + ByteTrack | 150 frames from the two test videos, confidence 0.40, batch 1 | test frames (speed only) | 23 |
 
-All experiments were run on the same NVIDIA Tesla T4 GPU in Google Colab.
+All experiments except E5 were run on an NVIDIA Tesla T4 GPU in Google Colab. E4 uses the validation video, not the test videos, so that choosing the threshold does not use test data.
 
 ## 3.6 Evaluation metrics
 
@@ -143,7 +145,7 @@ $$\mathrm{IDF1} = \frac{2\,IDTP}{2\,IDTP + IDFP + IDFN}$$
 
 An **ID switch** is counted each time a ground-truth person is matched to a different track ID than before. Ground truth for tracking uses the same filter as training (pedestrians, flag 1). Unlike the official MOTChallenge tool, distractor classes (e.g. static persons, reflections) are not ignored, so scores can be slightly lower than official benchmark numbers.
 
-**Speed.** Detector speed (issue 08) was measured one frame at a time (batch 1), as in live video, at confidence 0.40, with images already in memory. Both models were warmed up with 50 frames and then timed in 5 alternating rounds of 200 frames; the median round is reported. Both end-to-end time (pre-processing, network and non-maximum suppression) and network-only time were recorded. Tracking speed (issues 05 and 09) is frames per second for detection plus tracking, without drawing or saving video. For the final configurations, every configuration was run 5 times on both test videos in one Colab session, alternating the configurations, and the mean and standard deviation are reported (issue 20).
+**Speed.** Detector speed (issue 08) was measured one frame at a time (batch 1), as in live video, at confidence 0.40, with images already in memory. Both models were warmed up with 50 frames and then timed in 5 alternating rounds of 200 frames; the median round is reported. Both end-to-end time (pre-processing, network and non-maximum suppression) and network-only time were recorded. Tracking speed (issues 05 and 09) is frames per second for detection plus tracking, without drawing or saving video. For the final configurations, every configuration was run 5 times on both test videos in one Colab session, alternating the configurations, and the mean and standard deviation are reported (issue 20). CPU speed (issue 23) was measured in a Colab session without a GPU. Each detector was warmed up with 5 frames and then timed on the same 150 frames (the first 75 of each test video) in 3 alternating rounds; the median round is reported. The full pipeline (detector + ByteTrack) was run once per detector on the same frames. PyTorch used a single CPU thread in this session.
 
 **HOTA** [Luiten2021] combines detection and identity in one score that gives both equal weight. For an IoU threshold $\alpha$, it is the geometric mean of the detection accuracy (DetA) and the association accuracy (AssA), and the final score is averaged over 19 thresholds from 0.05 to 0.95:
 

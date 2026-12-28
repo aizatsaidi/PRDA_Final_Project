@@ -1,0 +1,3 @@
+model,detector_fps_median,detector_fps_min,detector_fps_max,detector_bytetrack_fps,frames,cpu_threads
+nano,7.48,7.33,7.51,7.13,150,1
+small,2.84,2.72,2.94,2.86,150,1

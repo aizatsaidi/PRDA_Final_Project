@@ -59,7 +59,16 @@ With the final weights, the larger model is again better on almost every validat
 
 **Test vs validation.** Both models score higher on the test split than on the validation split (e.g. small mAP@0.5 0.803 vs 0.660). The validation video (MOT17-10, night, small people) is harder than the two test videos, where people appear much larger in the image (median height 26.4% and 33.2% of the image vs 10.6%).
 
-**Choice of detector.** Both detectors run well above the 25-30 FPS of a normal camera on a T4 GPU, so for a shopping-complex system with a GPU, **YOLO11 small is the better choice**: it is clearly more accurate at a small speed cost. Nano would only be preferred on weaker hardware (CPU or edge devices), where network time dominates; this was not measured.
+**Choice of detector.** Both detectors run well above the 25-30 FPS of a normal camera on a T4 GPU, so for a shopping-complex system with a GPU, **YOLO11 small is the better choice**: it is clearly more accurate at a small speed cost. On a CPU the picture changes (Table 5b).
+
+**Table 5b.** Speed on the CPU in Colab, one thread, 150 test frames, confidence 0.40 (`results/cpu_speed.csv`)
+
+| Detector | Detector alone, FPS (median of 3, range) | Detector + ByteTrack, FPS |
+|---|---:|---:|
+| Nano | 7.5 (7.3-7.5) | 7.1 |
+| Small | 2.8 (2.7-2.9) | 2.9 |
+
+Nano is 2.6 times faster than small on the CPU, both alone (7.5 vs 2.8 FPS) and with ByteTrack (7.1 vs 2.9 FPS), while on the T4 GPU the two were close. ByteTrack adds almost no time; the small model's pipeline value is even slightly above its detector value, which is within the spread of the rounds. Neither model reaches real time on one CPU thread, so a CPU-only system would have to process only some of the frames (for example every third or fourth frame with nano). Nano is therefore the better choice on a CPU or a small edge device, and small when a GPU is available. These numbers come from one Colab CPU with one thread; a modern desktop CPU with several threads would be faster, but the ratio between the models is likely to stay similar because both run the same network operations.
 
 ## 4.3 Baseline tracking: pretrained YOLO11 nano + DeepSORT
 
@@ -156,6 +165,21 @@ The pretrained nano + DeepSORT row reproduces the baseline of Table 6 exactly wh
 
 **Best configuration.** For a live system, **small + ByteTrack** remains the best compromise: it has the highest IDF1 (62.4) and the highest HOTA (52.9) of all configurations, a MOTA only 0.4 points below the best (59.8 vs 60.2), and it runs at 60.7 ± 2.7 FPS. Small + DeepSORT has the highest MOTA and the fewest false positives, but runs at only 7.9 ± 0.3 FPS. Small + full ByteTrack follows the most people for most of their path (MT 38) with the fewest broken tracks (124), at the cost of 48% more false positives; it is the better choice when missing a person matters more than a false alarm.
 
+**Is a confidence threshold of 0.40 a good choice?** All experiments used 0.40, so the threshold was checked on the validation video (MOT17-10) with the final small detector (Table 9b). The test videos were not used.
+
+**Table 9b.** Confidence threshold check on the validation video MOT17-10, final small detector (`results/threshold_check.csv`)
+
+| Tracker | Threshold | MOTA | IDF1 | ID switches | FP | FN | Precision | Recall | Track IDs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ByteTrack | 0.25 | 40.0 | 41.7 | 185 | 1,405 | 6,111 | 82.7 | 52.4 | 230 |
+| ByteTrack | 0.40 | **40.4** | 41.2 | 145 | 992 | 6,512 | 86.4 | 49.3 | 175 |
+| ByteTrack | 0.55 | 38.8 | **43.3** | **81** | **502** | 7,274 | 91.7 | 43.3 | 111 |
+| DeepSORT | 0.25 | 38.3 | 46.6 | 175 | 2,018 | 5,730 | 77.9 | 55.4 | 93 |
+| DeepSORT | 0.40 | **41.9** | 49.1 | 73 | 982 | 6,401 | 86.8 | 50.1 | 74 |
+| DeepSORT | 0.55 | 39.7 | **49.5** | **38** | **437** | 7,271 | 92.7 | 43.4 | 57 |
+
+With both trackers, 0.40 gives the highest MOTA. A lower threshold finds more people (FN falls by about 400-700) but adds even more false positives (FP rises by about 400-1,000), and a higher threshold does the opposite. A higher threshold also roughly halves the ID switches and gives a slightly higher IDF1 (+2.1 with ByteTrack, +0.4 with DeepSORT), because fewer uncertain boxes are matched to tracks, but it misses about 760-870 more people. The value of 0.40 is therefore a reasonable balance and does not favour one tracker: it is the best or close to the best on every metric except identity, where 0.55 is slightly better. MOT17-10 is a moving-camera street scene at night, which is why all scores are lower than on the test videos. Only one validation video and three values were tested, so the best threshold could lie anywhere between about 0.3 and 0.5.
+
 **How reliable are these differences?** Every configuration was run once, on two test videos with 101 people. Changing only the detector weights from issue 06 to final changed the ID switch ranking of the trackers and moved IDF1 by up to 4 points (Table 9), so differences of 1-2 points between two configurations should not be read as proof. The scoring rule also matters: the official MOT17 rule changes the MOTA order of the three small configurations, while the HOTA and IDF1 orders stay the same. The effects that are large and hold on both test videos, with both detectors and under every metric are: the detector size (about 7.6 points MOTA), the speed advantage of ByteTrack over DeepSORT (5-8 times, depending on the session), and the lower fragmentation and fewer missed people of full ByteTrack.
 
 ## 4.5 Error analysis
@@ -241,8 +265,8 @@ True counts: 26 and 75 people (raw), 25 and 66 people seen for at least 15 frame
 2. **Scene gap.** MOT17 contains streets, squares and only two shop or mall scenes; real shopping complexes have different camera heights, lighting and crowd density. The 40-second mall demo clip was used only qualitatively.
 3. **Hidden people.** About 24% of ground-truth boxes are people who are mostly hidden. They were kept, which lowers Recall and MOTA for every configuration.
 4. **Evaluation rules.** Distractors were not ignored in the main tables. Under the official MOT17 rule, MOTA is 1.6-5.1 points higher for the final configurations (mostly on MOT17-09) and the MOTA order of the three small configurations changes, while the HOTA and IDF1 orders do not (Table 8b).
-5. **Hardware.** Speed was measured only on an NVIDIA T4 GPU in Google Colab. Within one session the spread was small (1-5% of the mean over 5 runs), but between two sessions the speed of the same configuration changed by up to about 30%, so speed ratios are only approximate. Results on CPUs or edge devices may differ, especially for the nano vs small comparison.
-6. **Tracker settings.** The main comparison gave both trackers only detections with confidence of at least 0.40. ByteTrack's matching of low-confidence detections was tested separately (full ByteTrack, Section 4.4), but the trackers' other settings were not tuned, and DeepSORT used the default appearance model without retraining on people from shopping scenes.
+5. **Hardware.** GPU speed was measured only on an NVIDIA T4 in Google Colab. Within one session the spread was small (1-5% of the mean over 5 runs), but between two sessions the speed of the same configuration changed by up to about 30%, so speed ratios are only approximate. CPU speed was measured on one Colab CPU with a single thread (Table 5b); edge devices such as a Jetson or a Raspberry Pi were not tested.
+6. **Tracker settings.** The main comparison gave both trackers only detections with confidence of at least 0.40. This threshold was checked on one validation video with three values (Table 9b). ByteTrack's matching of low-confidence detections was tested separately (full ByteTrack, Section 4.4), but the trackers' other settings were not tuned, and DeepSORT used the default appearance model without retraining on people from shopping scenes.
 7. **Person count.** The unique ID count shown by the app is not a reliable visitor count (52% mean error per video, Section 4.6). A line-crossing count is much better with the small detector, but it was tested on only two videos, one of them with a moving camera, and it is not yet part of the app.
 
-**Future work.** More varied training scenes (e.g. MOT20 or self-recorded mall footage with labels), since a gentler fine-tuning alone did not stop the overfitting; an appearance model retrained on people for DeepSORT; tuning of the tracker settings on the validation video; speed tests on CPU and edge devices; a line-crossing counter in the app, tested on fixed-camera mall footage with manual counts.
+**Future work.** More varied training scenes (e.g. MOT20 or self-recorded mall footage with labels), since a gentler fine-tuning alone did not stop the overfitting; an appearance model retrained on people for DeepSORT; tuning of the tracker settings on more than one validation video; speed tests on edge devices such as a Jetson; a line-crossing counter in the app, tested on fixed-camera mall footage with manual counts.
