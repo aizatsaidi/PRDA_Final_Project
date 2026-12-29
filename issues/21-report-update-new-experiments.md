@@ -3,7 +3,7 @@
 - **GitHub issue:** #21
 - **Suggested owner:** Aizat
 - **Depends on:** 17, 18, 19, 20
-- **Status:** In progress (report written and rebuilt; proofread left)
+- **Status:** Done
 
 ## Description
 
@@ -14,7 +14,7 @@ Write the results of issues 17-20 into the report and rebuild the Word file.
 - [x] Methodology: improved fine-tuning set-ups, full ByteTrack, counting methods and line placement, HOTA and repeated speed runs
 - [x] Results: update every table and figure that uses the final weights, add the new results (fine-tuning comparison, full ByteTrack, counting, HOTA, speed spread) and discuss them
 - [x] Update the limitations, conclusion and abstract
-- [ ] Rebuild `report/final_report.docx` and proofread it
+- [x] Rebuild `report/final_report.docx` and proofread it
 
 ## Outputs
 
@@ -33,4 +33,4 @@ Write the results of issues 17-20 into the report and rebuild the Word file.
 - 29 Dec 2026: introduction objectives rewritten as O1-O5 (adds counting, HOTA, bootstrap intervals and the CPU test), contributions updated; abstract and conclusion rewritten from the final results; draft-status notes removed from all sections; repeated and over-long passages in Sections 4.1, 4.2, 4.4, 4.5 and 4.7 shortened.
 - Issue 26 (hand count) was skipped, so nothing is added from it.
 - 29 Dec 2026: `report/final_report.docx` rebuilt from the final text (34 pages, 9 figures, 20 tables, 5 equations), with the new app screenshot, Figures X2, V and W, the final failure examples (one figure, four panels) and the HOTA equation.
-- Still to do: proofread the Word file (check the equations display in Word).
+- 29 Dec 2026: Word file proofread, including the equations.
