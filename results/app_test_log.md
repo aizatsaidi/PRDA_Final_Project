@@ -65,3 +65,7 @@ Observations:
 - Full ByteTrack gave fewer raw IDs (327 against 382 with small) and a higher number of people in view, because it keeps partly hidden people. It was also faster here than ByteTrack in this session; FPS varies between Colab sessions, so this should not be read as a fixed difference.
 - DeepSORT is still much slower (3.9 to 12.7 FPS) than the ByteTrack options (28 to 49 FPS).
 - The screenshot of the screenshot run is saved as `report/figures/gradio_app.png`.
+
+## 5. Heatmap and CSV export (issue 25)
+
+Tested on 29 Dec 2026 in Google Colab without a GPU (CPU only). Demo clip, YOLO11 small + ByteTrack, confidence 0.40, horizontal line at 80%: 44 crossings (25 in, 19 out), 256 tracked people, 382 raw IDs, peak / average in view 48 / 30.1, 3.1 FPS. The counts are identical to the GPU run in Section 4. The walking heatmap, the crowd chart and both CSV files (`line_crossings.csv`, `people_in_view_per_second.csv`) were shown. The screenshot of this run is `report/figures/gradio_app.png`.

@@ -32,4 +32,5 @@ Write the results of issues 17-20 into the report and rebuild the Word file.
 - 29 Dec 2026, issues 22, 24 and 25: Section 3.6 (confidence intervals), 3.8 (new app inputs and outputs, Figure 2 caption), 4.4 (Table 9c, Figures V and W, tracker conclusion), 4.6 rewritten with the upgraded app (new Table 10, line placement), 4.7 trade-offs, limitations 7 and 8 and future work; Section 3.1 overview updated.
 - 29 Dec 2026: introduction objectives rewritten as O1-O5 (adds counting, HOTA, bootstrap intervals and the CPU test), contributions updated; abstract and conclusion rewritten from the final results; draft-status notes removed from all sections; repeated and over-long passages in Sections 4.1, 4.2, 4.4, 4.5 and 4.7 shortened.
 - Issue 26 (hand count) was skipped, so nothing is added from it.
-- Still to do: add Figures V, W, X2 and Tables 5b, 8b, 9b, 9c and 10 to the Word build; rebuild `report/final_report.docx` and proofread.
+- 29 Dec 2026: `report/final_report.docx` rebuilt from the final text (34 pages, 9 figures, 20 tables, 5 equations), with the new app screenshot, Figures X2, V and W, the final failure examples (one figure, four panels) and the HOTA equation.
+- Still to do: proofread the Word file (check the equations display in Word).
