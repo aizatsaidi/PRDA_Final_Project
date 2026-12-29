@@ -1,7 +1,5 @@
 # 2. Literature Review
 
-> **Draft status (24 Dec 2026).** Complete draft (issue 04). Citation numbers follow `report/references.md`. Every number was checked against the cited paper. Results from different papers use different detectors, data and hardware, so they must not be compared directly with Section 4. Table L1 gets its final number in issue 15.
-
 ## 2.1 Monitoring people in shops
 
 Video analysis in shops has two main uses: counting visitors and studying how they move. Schrijvers et al. [1] combined an optimised YOLOv3 detector with an optical flow tracker on a small embedded computer. Using security camera images from a real shop, they reached an average precision of 81.59% at 10 frames per second (FPS). Paolanti et al. [2] placed depth cameras above the shoppers and reported 99.5% accuracy for people counting. A view from above avoids most occlusion, but it needs special cameras, while most shopping complexes already have ordinary surveillance cameras. Shili et al. [7] used YOLOv5 and DeepSORT to draw heatmaps of customer movement and reported 93.4% accuracy, 91.8% precision and 89.5% recall. They also observed that the system can lose a customer who is blocked by another person or an object.

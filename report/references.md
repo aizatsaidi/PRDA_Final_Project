@@ -1,7 +1,5 @@
 # References
 
-> **Draft status (24 Dec 2026).** IEEE format, following the project brief (issue 04). If the lecturer asks for APA 7 instead, record this in issue 15 and convert the list. Publication details were checked against Crossref, arXiv and the official Ultralytics documentation.
-
 [1] R. Schrijvers, S. Puttemans, T. Callemein, and T. Goedemé, "Real-time embedded person detection and tracking for shopping behaviour analysis," in *Advanced Concepts for Intelligent Vision Systems (ACIVS)*, 2020, pp. 541-553, doi: 10.1007/978-3-030-40605-9_46.
 
 [2] M. Paolanti, R. Pietrini, A. Mancini, E. Frontoni, and P. Zingaretti, "Deep understanding of shopper behaviours and interactions using RGB-D vision," *Machine Vision and Applications*, vol. 31, no. 7-8, Art. no. 66, 2020, doi: 10.1007/s00138-020-01118-w.

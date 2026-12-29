@@ -8,7 +8,9 @@ The app runs the shared pipeline in src/tracking.py and shows:
 - three visitor counts: line crossings (in, out, total), tracked people
   (IDs seen for at least 15 frames) and raw track IDs
 - a chart of the number of people in view over time
+- a heatmap of where people walk (foot positions of all tracks)
 - the average FPS (detection + tracking only) and a summary table
+- CSV downloads: every line crossing with its time, and people in view per second
 
 The line-crossing count was the most reliable counting method in our tests
 (report Section 4.6); the raw ID count over-counts when tracks break.
@@ -23,6 +25,7 @@ import tempfile
 
 import cv2
 import gradio as gr
+import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -188,6 +191,56 @@ def crowd_chart(tracks, n_frames, fps):
     return fig, peak, average
 
 
+def walking_heatmap(video_path, tracks, direction, position):
+    """Heatmap of where people walk, drawn over a frame from the middle of the video.
+
+    Each tracked box adds its foot point (bottom centre) once per frame, so places where
+    many people walk or stand for a long time become hot. The counting line is drawn too.
+    """
+    cap = cv2.VideoCapture(video_path)
+    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    cap.set(cv2.CAP_PROP_POS_FRAMES, max(n // 2, 0))
+    ok, frame = cap.read()
+    cap.release()
+    if not ok:
+        return None
+    height, width = frame.shape[:2]
+    density = np.zeros((height, width), np.float32)
+    if len(tracks):
+        fx = np.clip((tracks["x"] + tracks["w"] / 2).round().astype(int), 0, width - 1)
+        fy = np.clip((tracks["y"] + tracks["h"]).round().astype(int), 0, height - 1)
+        np.add.at(density, (fy.values, fx.values), 1.0)
+        sigma = max(width, height) / 60
+        density = cv2.GaussianBlur(density, (0, 0), sigma)
+    background = cv2.addWeighted(frame, 0.55, np.zeros_like(frame), 0.45, 0)
+    if density.max() > 0:
+        norm = density / density.max()
+        colour = cv2.applyColorMap((norm * 255).astype(np.uint8), cv2.COLORMAP_TURBO)
+        alpha = np.clip(norm * 1.6, 0, 0.75)[..., None]
+        background = (background * (1 - alpha) + colour * alpha).astype(np.uint8)
+    p1, p2 = line_endpoints(direction, position, width, height)
+    cv2.line(background, p1, p2, LINE_COLOR, max(2, width // 400))
+    return cv2.cvtColor(background, cv2.COLOR_BGR2RGB)
+
+
+def write_csv_files(work_dir, events, tracks, n_frames, fps):
+    """Two CSV files for a spreadsheet: every line crossing, and people in view per second."""
+    crossings = pd.DataFrame(events, columns=["frame", "track_id", "direction"])
+    crossings.insert(0, "time_s", ((crossings["frame"] - 1) / fps).round(2))
+    crossings_path = os.path.join(work_dir, "line_crossings.csv")
+    crossings.to_csv(crossings_path, index=False)
+
+    per_frame = tracks.groupby("frame")["id"].nunique() if len(tracks) else pd.Series(dtype=int)
+    per_frame = per_frame.reindex(range(1, max(n_frames, 1) + 1), fill_value=0)
+    second = ((per_frame.index - 1) // max(int(round(fps)), 1)).astype(int)
+    crowd = per_frame.groupby(second).agg(["mean", "max"]).round(1)
+    crowd.columns = ["people_in_view_mean", "people_in_view_max"]
+    crowd.index.name = "second"
+    crowd_path = os.path.join(work_dir, "people_in_view_per_second.csv")
+    crowd.to_csv(crowd_path)
+    return [crossings_path, crowd_path]
+
+
 # ---------------------------------------------------------------------------
 # Main function used by Gradio
 # ---------------------------------------------------------------------------
@@ -241,6 +294,8 @@ def track_video(video_path, detector, tracker, conf, line_direction, line_positi
 
     fps_video = video_info(video_path)[1]
     chart, peak, average = crowd_chart(tracks, result["n_frames"], fps_video)
+    heatmap = walking_heatmap(video_path, tracks, direction, position)
+    csv_files = write_csv_files(work_dir, events, tracks, result["n_frames"], fps_video)
 
     counts_md = (
         f"### People crossing the line: **{n_in + n_out}**  (in {n_in}, out {n_out})\n"
@@ -262,7 +317,7 @@ def track_video(video_path, detector, tracker, conf, line_direction, line_positi
                   str(raw), f"{peak} / {average:.1f}", f"{result['avg_fps']:.1f}"],
     })
     progress(1.0)
-    return shown_video, counts_md, chart, summary
+    return shown_video, counts_md, chart, heatmap, summary, csv_files
 
 
 # ---------------------------------------------------------------------------
@@ -294,12 +349,15 @@ with gr.Blocks(title="Pedestrian Monitoring in Shopping Complexes") as demo:
         with gr.Column(scale=2):
             video_out = gr.Video(label="Tracked video (yellow line = counting line)")
             counts_out = gr.Markdown()
-            chart_out = gr.Plot(label="People in view over time")
+            with gr.Row():
+                chart_out = gr.Plot(label="People in view over time")
+                heatmap_out = gr.Image(label="Where people walk (red = busiest)", type="numpy")
             summary_out = gr.Dataframe(label="Summary", headers=["Item", "Value"])
+            files_out = gr.File(label="Download the counts (CSV)", file_count="multiple")
 
     run_btn.click(track_video,
                   inputs=[video_in, detector_in, tracker_in, conf_in, direction_in, position_in],
-                  outputs=[video_out, counts_out, chart_out, summary_out])
+                  outputs=[video_out, counts_out, chart_out, heatmap_out, summary_out, files_out])
 
 if __name__ == "__main__":
     # In Colab a public link is needed to open the app from your own browser.

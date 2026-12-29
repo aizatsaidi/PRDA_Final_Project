@@ -1,17 +1,16 @@
 # 3. Research Methodology
 
-> **Draft status (22 Dec 2026).** Sections 3.1-3.3, 3.5-3.7 are written from finished work (issues 02, 03, 05, 06, 08). Section 3.4 was added on 23 Dec 2026 (Ali, issues 07/09) and Section 3.8 on 23 Dec 2026 (from issues 11/12). Section 3.3 and the E0 row of Section 3.5 were updated on 26 Dec 2026 with the improved fine-tuning (issue 17); the full ByteTrack paragraph in 3.4 and the E2 row with issue 18; HOTA, the official MOT17 rule and counting accuracy in 3.6 and the E3 row with issues 19 and 20 (27 Dec 2026). Citation keys in square brackets, e.g. [Milan2016], must be replaced by IEEE numbers from `report/references.md` (issue 04). Do not add numbers that are not in `results/`.
-
 ## 3.1 Overview
 
-The system detects pedestrians in each video frame with a YOLO detector, then links the detections over time with a multi-object tracker so that every person keeps one identity (ID). The number of unique IDs gives a count of people, and the tracks can be used for footfall monitoring in a shopping complex.
+The system detects pedestrians in each video frame with a YOLO detector, then links the detections over time with a multi-object tracker so that every person keeps one identity (ID). The tracks are turned into visitor counts, either by counting IDs or by counting people who cross a line, and into crowd levels and walking heatmaps for footfall monitoring in a shopping complex.
 
-The study is designed as two controlled comparisons, each changing only one part of the pipeline:
+The study is designed as controlled comparisons, each changing only one part of the pipeline (Section 3.5):
 
-1. **Detector size:** YOLO11 nano vs YOLO11 small, with the tracker fixed to DeepSORT.
-2. **Tracker:** DeepSORT vs ByteTrack, with the detector fixed.
+1. **Detector size:** YOLO11 nano vs YOLO11 small, with the same training settings and test data.
+2. **Tracker:** DeepSORT vs ByteTrack vs full ByteTrack, with the same detector and settings.
+3. **Counting method:** all IDs vs IDs seen for at least 15 frames vs line crossings, on the same tracks.
 
-A pretrained (not fine-tuned) YOLO11 nano + DeepSORT pipeline is used as the **baseline**.
+A pretrained (not fine-tuned) YOLO11 nano + DeepSORT pipeline is used as the **baseline**. Two further checks test the chosen confidence threshold and the speed on a CPU.
 
 **Figure 1.** Pedestrian detection and tracking pipeline (`report/figures/pipeline.png`). The detector is fine-tuned offline on the MOT17 training split; at run time each frame passes through the YOLO11 detector and the tracker, which produce tracks with person IDs, a unique person count and the processing speed. The outputs are scored in the evaluation and shown in the Gradio app.
 
@@ -147,6 +146,8 @@ An **ID switch** is counted each time a ground-truth person is matched to a diff
 
 **Speed.** Detector speed (issue 08) was measured one frame at a time (batch 1), as in live video, at confidence 0.40, with images already in memory. Both models were warmed up with 50 frames and then timed in 5 alternating rounds of 200 frames; the median round is reported. Both end-to-end time (pre-processing, network and non-maximum suppression) and network-only time were recorded. Tracking speed (issues 05 and 09) is frames per second for detection plus tracking, without drawing or saving video. For the final configurations, every configuration was run 5 times on both test videos in one Colab session, alternating the configurations, and the mean and standard deviation are reported (issue 20). CPU speed (issue 23) was measured in a Colab session without a GPU. Each detector was warmed up with 5 frames and then timed on the same 150 frames (the first 75 of each test video) in 3 alternating rounds; the median round is reported. The full pipeline (detector + ByteTrack) was run once per detector on the same frames. PyTorch used a single CPU thread in this session.
 
+**Confidence intervals.** Every tracking configuration was run once, so the scores of two configurations can differ by chance. To estimate how much, MOTA and IDF1 were split into per-frame counts (missed people, false positives, ID switches, ground-truth boxes, identity true positives and predicted boxes), using the same matching as the main evaluation; the summed counts reproduce Table 7 exactly. A paired block bootstrap was then applied (issue 24): each test video was cut into blocks of 30 frames (1 second), because neighbouring frames are not independent; blocks were drawn with replacement separately for each video, the same draws were used for every configuration, and MOTA and IDF1 were recomputed. This was repeated 2,000 times, and the 2.5th and 97.5th percentiles give a 95% interval for each score and for each difference between two configurations. A difference is called clear when its interval does not contain 0. The global ID matching of IDF1 is kept fixed while resampling, so the IDF1 intervals are slightly too narrow; MOTA needs no such approximation. Blocks of 15 and 60 frames were used to check that the conclusions do not depend on the block length.
+
 **HOTA** [Luiten2021] combines detection and identity in one score that gives both equal weight. For an IoU threshold $\alpha$, it is the geometric mean of the detection accuracy (DetA) and the association accuracy (AssA), and the final score is averaged over 19 thresholds from 0.05 to 0.95:
 
 $$\text{HOTA} = \frac{1}{19}\sum_{\alpha} \sqrt{\text{DetA}_\alpha \cdot \text{AssA}_\alpha}$$
@@ -173,9 +174,9 @@ All code, notebooks and settings are in the project repository (`notebooks/`, `s
 
 The pipeline was packaged as a web application with Gradio (`app.py`), so that a user without programming knowledge, such as a mall manager, can run it on their own video. The app has no tracking code of its own: it calls the same `run_tracking()` function in `src/tracking.py` that produced the results in Section 4. The app and the experiments therefore use the same detectors, trackers and settings (Table 2b).
 
-**Inputs.** The user uploads a video (MP4, AVI, MOV, MKV or WEBM) and chooses the detector (fine-tuned YOLO11 nano or small), the tracker (DeepSORT or ByteTrack) and the detection confidence threshold with a slider from 0.10 to 0.90. The slider starts at 0.40, the value used in all experiments.
+**Inputs.** The user uploads a video (MP4, AVI, MOV, MKV or WEBM) and chooses the detector (fine-tuned YOLO11 small or nano), the tracker (ByteTrack, full ByteTrack or DeepSORT), the detection confidence threshold (0.10-0.90, starting at 0.40, the value used in all experiments) and a counting line: horizontal or vertical, placed with a slider across the walkway. The recommended settings (small + ByteTrack) are pre-selected, following Section 4.4.
 
-**Outputs.** After processing, the app shows (1) the annotated video with a box and an ID for every tracked person, (2) the number of unique IDs, (3) the average speed in FPS for detection and tracking, and (4) a summary table with the chosen settings, the number of frames, the unique ID count and the FPS. A progress bar shows which frame is being processed. The output video is re-encoded to H.264 with ffmpeg so that it plays in any web browser.
+**Outputs.** After processing, the app shows (1) the annotated video with a box and an ID for every person, the counting line and a running in/out counter; (2) three visitor counts: people crossing the line (in, out, total), tracked people (IDs seen for at least 15 frames) and raw track IDs, with a note that the line count is the most reliable (Section 4.6); (3) a chart of the number of people in view over time, with its peak and average; (4) a heatmap of where people walk, built from the foot point (bottom centre of the box) of every track in every frame; (5) a summary table with the settings, counts and average FPS; and (6) two CSV files to download, one with every line crossing (time, track ID, direction) and one with the people in view per second. The counts use the same functions as the counting test (`src/counting.py`). A progress bar shows which frame is being processed, and the output video is re-encoded to H.264 so that it plays in any web browser.
 
 **Error handling.** Wrong input stops the app with a clear message instead of a crash (Table 2c). Any other failure during tracking is caught and shown as a general error message.
 
@@ -188,6 +189,6 @@ The pipeline was packaged as a web application with Gradio (`app.py`), so that a
 | Corrupted or unreadable video | The video could not be read. The file may be corrupted. Please try another video. |
 | Weights file missing | Weights file not found, with the expected path. |
 
-**Running the app.** The app runs in Google Colab with a T4 GPU, using the weights in the shared Drive folder, and opens through a public Gradio link (`demo.launch(share=True)`). It can also run on a local computer when the two weight files are copied into a `weights/` folder. The steps are in the README ("Running the App"). The test of all four configurations is reported in Section 4.6.
+**Running the app.** The app runs in Google Colab with a T4 GPU, using the weights in the shared Drive folder, and opens through a public Gradio link (`demo.launch(share=True)`). It can also run on a local computer when the two weight files are copied into a `weights/` folder. The steps are in the README ("Running the App"). The test of all configurations is reported in Section 4.6.
 
-**Figure 2.** The Gradio application after a finished run on the mall demo clip with YOLO11 nano and DeepSORT (`report/figures/gradio_app.png`). The inputs are on the left; the tracked video with IDs, the unique ID count, the average FPS and the summary table are on the right.
+**Figure 2.** The Gradio application after a run on the mall demo clip with YOLO11 small + ByteTrack and a horizontal counting line at 80% of the image height (`report/figures/gradio_app.png`). The inputs are on the left; the tracked video with the counting line and in/out counter, the counts, the crowd chart and the walking heatmap are on the right.

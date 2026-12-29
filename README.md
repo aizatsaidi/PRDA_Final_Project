@@ -13,20 +13,26 @@ STTHK3013 Pattern Recognition and Analysis (A261) - Group Final Project
 
 ## Project Overview
 
-This project detects and tracks pedestrians in video using a YOLO detector combined with the DeepSORT multi-object tracker. Each person receives a persistent ID, which allows the system to count unique pedestrians in a scene such as a shopping complex.
+This project detects, tracks and counts pedestrians in shopping-complex video. A fine-tuned **YOLO11** detector finds every person in each frame, and a multi-object tracker (**DeepSORT**, **ByteTrack** or **full ByteTrack**) gives each person a persistent ID. The tracks are turned into visitor counts (people crossing a line), crowd levels and a walking heatmap, shown in a **Gradio** web app.
 
-The main goal is evaluation. We compare:
+The main goal is evaluation, on the MOT17 shop entrance and mall videos, with one part of the pipeline changed at a time:
 
-1. **Detector size**: YOLO nano vs YOLO small (tracker fixed to DeepSORT)
-2. **Tracker**: DeepSORT vs ByteTrack (detector fixed)
+| Comparison | Metrics |
+|---|---|
+| Detector size: YOLO11 nano vs small | Precision, Recall, mAP@0.5, mAP@0.5:0.95, FPS on GPU and CPU |
+| Tracker: DeepSORT vs ByteTrack vs full ByteTrack | MOTA, IDF1, HOTA, ID switches, FPS (5 runs), 95% bootstrap intervals |
+| Counting: all IDs vs IDs seen 15+ frames vs line crossings | Error per video against the ground truth |
 
-Metrics:
+## Key Results
 
-- **Detection**: Precision, Recall, mAP@0.5
-- **Tracking**: MOTA, IDF1, ID switches
-- **Speed**: FPS
+- **The detector matters most.** YOLO11 small beats nano by about 7.5 points MOTA and 7 points IDF1 with every tracker, the only large difference whose 95% interval excludes zero. On a CPU, nano is 2.6 times faster.
+- **Choose the tracker on speed.** DeepSORT and ByteTrack are equal in accuracy within the intervals, but ByteTrack runs at about 60 FPS against 8 FPS on a T4 GPU and is the only real-time tracker.
+- **Best configuration:** YOLO11 small + ByteTrack (MOTA 59.8, IDF1 62.4, HOTA 52.9, about 60 FPS).
+- **Do not count track IDs.** The raw ID count is off by 52% per video on average; counting people who cross a line cuts the error to about 12% with the small detector.
 
-A Gradio web app is used to demonstrate the system on uploaded videos.
+![Accuracy against speed for every configuration](report/figures/accuracy_speed_tradeoff.png)
+
+![The Gradio app on the mall demo clip](report/figures/gradio_app.png)
 
 ## Repository Structure
 
@@ -84,7 +90,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Then open the local URL shown in the terminal. Upload a video (or click the example video in Colab), choose a detector, a tracker and a confidence threshold, place the counting line across the walkway, then click **Run**. The app shows the tracked video with the counting line, the number of people crossing the line (in, out, total), the number of tracked people, a chart of people in view over time and a summary table.
+Then open the local URL shown in the terminal. Upload a video (or click the example video in Colab), choose a detector, a tracker and a confidence threshold, place the counting line across the walkway, then click **Run**. The app shows the tracked video with the counting line, the number of people crossing the line (in, out, total), the number of tracked people, a chart of people in view over time, a heatmap of where people walk, a summary table and two CSV files to download (every line crossing, and people in view per second).
 
 ## Workflow
 

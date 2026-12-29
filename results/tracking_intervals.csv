@@ -1,0 +1,7 @@
+config,MOTA,MOTA_low,MOTA_high,IDF1,IDF1_low,IDF1_high
+nano_deepsort,52.6,49.2,56.1,53.4,48.6,58.4
+nano_bytetrack,52.2,48.9,55.6,55.1,51.6,58.6
+nano_bytetrack_full,54.1,50.6,57.5,54.7,50.7,58.6
+small_deepsort,60.2,56.3,63.9,60.5,55.8,65.0
+small_bytetrack,59.8,56.0,63.4,62.4,58.8,65.7
+small_bytetrack_full,59.1,55.2,63.0,61.2,57.5,64.8
