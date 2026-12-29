@@ -1,12 +1,15 @@
-ultralytics
-deep-sort-realtime
-gradio
-opencv-python
-numpy
-pandas
-matplotlib
-motmetrics
-tabulate
-lap
+# Versions checked in Google Colab on 29 Dec 2026 (Python 3.13). PyTorch is not listed:
+# Colab already has it (with GPU support), and Ultralytics installs it elsewhere.
+ultralytics==8.4.265
+deep-sort-realtime==1.3.2
+gradio==6.33.1
+opencv-python==5.1.0.95
+numpy==2.4.6
+pandas==2.2.3
+matplotlib==3.10.0
+motmetrics==1.4.0
+tabulate==0.9.0
+lap==0.5.14
+scipy==1.16.3
 # Official HOTA code (issue 20), fixed to one version. The zip link works without git
 trackeval @ https://github.com/JonathonLuiten/TrackEval/archive/12c8791b303e0a0b50f753af204249e622d0281a.zip

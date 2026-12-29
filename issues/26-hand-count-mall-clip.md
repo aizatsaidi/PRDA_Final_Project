@@ -3,8 +3,7 @@
 - **GitHub issue:** #26
 - **Suggested owner:** Two of Syabil, Ali and Izzuan (counters); anyone for Part 2
 - **Depends on:** 22
-- **Status:** Not started
-- **Can start now:** yes, counting does not need any other issue
+- **Status:** Skipped (optional; not needed for the report)
 
 ## Description
 
@@ -27,4 +26,5 @@ In the app test (issue 22), YOLO11 small + ByteTrack with a horizontal line at 8
 
 ## Completion notes
 
-_To be filled in when the issue is done._
+- 29 Dec 2026: Part 1 was run and the counting video `videos/demo_mall_count_line80.mp4` is in the shared Drive. Counting rules agreed: escalator crossings count (note them separately); a child in a stroller does not count, a walking child does.
+- 29 Dec 2026: the manual count was skipped because it takes too long. The report keeps the check against manual counts as future work (Section 4.7 and Conclusion). The notebook and template stay in the repository so the test can be done later.

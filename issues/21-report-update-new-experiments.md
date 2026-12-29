@@ -31,4 +31,5 @@ Write the results of issues 17-20 into the report and rebuild the Word file.
 - 28 Dec 2026, issue 23: Section 3.5 (E4, E5), 3.6 (CPU speed method), 4.2 (Table 5b), 4.4 (Table 9b), limitations 5 and 6 and future work.
 - 29 Dec 2026, issues 22, 24 and 25: Section 3.6 (confidence intervals), 3.8 (new app inputs and outputs, Figure 2 caption), 4.4 (Table 9c, Figures V and W, tracker conclusion), 4.6 rewritten with the upgraded app (new Table 10, line placement), 4.7 trade-offs, limitations 7 and 8 and future work; Section 3.1 overview updated.
 - 29 Dec 2026: introduction objectives rewritten as O1-O5 (adds counting, HOTA, bootstrap intervals and the CPU test), contributions updated; abstract and conclusion rewritten from the final results; draft-status notes removed from all sections; repeated and over-long passages in Sections 4.1, 4.2, 4.4, 4.5 and 4.7 shortened.
-- Still to do: results of issue 26 (hand count) if it is finished in time; add Figures V, W, X2 and Tables 5b, 8b, 9b, 9c and 10 to the Word build; rebuild `report/final_report.docx` and proofread.
+- Issue 26 (hand count) was skipped, so nothing is added from it.
+- Still to do: add Figures V, W, X2 and Tables 5b, 8b, 9b, 9c and 10 to the Word build; rebuild `report/final_report.docx` and proofread.

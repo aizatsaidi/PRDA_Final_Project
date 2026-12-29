@@ -31,14 +31,13 @@ To start an issue, tell your AI: **"Do issue 05"** (replace with your step numbe
 | 23 | #23 | [Evaluation] Confidence threshold check and CPU speed | Aizat | 17, 18 | [23-threshold-cpu-speed.md](23-threshold-cpu-speed.md) |
 | 24 | #24 | [Evaluation] Confidence intervals and accuracy-speed figure | Aizat | 18, 20, 23 | [24-confidence-intervals.md](24-confidence-intervals.md) |
 | 25 | #25 | [Gradio] Walking heatmap and CSV export in the app | Aizat | 22 | [25-app-heatmap-export.md](25-app-heatmap-export.md) |
-| 26 | #26 | [Evaluation] Hand count of the mall demo clip **(can start now)** | Two counters | 22 | [26-hand-count-mall-clip.md](26-hand-count-mall-clip.md) |
+| 26 | #26 | [Evaluation] Hand count of the mall demo clip **(skipped, optional)** | Two counters | 22 | [26-hand-count-mall-clip.md](26-hand-count-mall-clip.md) |
 
 ## Can Start Without Waiting
 
 - **04** Literature review - anytime
 - **10** Get demo clip (stock video or own recording) - anytime
 - **07** Tracking pipeline - together with 06 (after 05)
-- **26** Hand count of the mall clip - now (two members count separately)
 - **18, 19, 20** - write and test the code now on the old weights and tracking outputs; do the final run once issue 17 has made `yolo_nano_final.pt` and `yolo_small_final.pt` (and, for 19 and 20, once 18 has made the final tracking outputs)
 
 ## Workflow for Each Member
